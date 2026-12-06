@@ -82,7 +82,7 @@ nothing uses, so a new `inhire` token cannot collide). The only Brazilian ATS pl
 | NFR-2  | Gap between request starts to `api.inhire.app`, across every worker and every concurrent scrape in the process | ≥ 500 ms (raisable, never lowered) |
 | NFR-3  | Requests per default scrape (`resultsWanted` = 15, no filters) | 1 list + 15 detail calls |
 | NFR-4  | Per-request timeout | ≤ 15 s (a caller may only shorten it) |
-| NFR-5  | User-Agent | `Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-jobs/ever-jobs)`; no browser UA, no client-identification or `sec-*` header |
+| NFR-5  | User-Agent | `Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-co/jobs)`; no browser UA, no client-identification or `sec-*` header |
 | NFR-6  | Unit tests | no network; fixtures synthetic (fictitious tenant `acme-br`, fake UUIDs) |
 
 ## 7. Contracts

@@ -83,7 +83,7 @@ client lost its timeout whenever `proxies` was set.
 | FR-7  | Output mapping per §7.1; list `jobDescription` (an education snippet) is never a description. | must |
 | FR-8  | Diagnostics per §7.2. | must |
 | FR-9  | `BDJOBS_MODE=html` (alias `BDJOBS_STRATEGY=legacy-html`) runs the legacy HTML scraper; default and unrecognised values run the API. Never an automatic fallback. | must |
-| FR-10 | Honest headers: `User-Agent: Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-jobs/ever-jobs)` (overridden by `input.userAgent`), `Accept: application/json`, `Accept-Language: en-US,en;q=0.8`. Redirects pinned to `bdjobs.com` (Spec 1689). | must |
+| FR-10 | Honest headers: `User-Agent: Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-co/jobs)` (overridden by `input.userAgent`), `Accept: application/json`, `Accept-Language: en-US,en;q=0.8`. Redirects pinned to `bdjobs.com` (Spec 1689). | must |
 | FR-11 | `requestTimeout` (default 30 s) is passed as both `timeout` and `requestTimeout`; `retries*` and `rateDelay*` pass through. | must |
 
 ## 6. Non-Functional Requirements
