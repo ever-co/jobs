@@ -194,7 +194,7 @@ An unrecognised value logs a warning and uses the default. `EVER_JOBS_POSTED_TIM
   classification looks for the payload first.
 - **D-03 — Old behaviours behind options, not deleted.** Four env switches (§7.2). The legacy
   input fields are read as fallbacks, so no option is needed for them.
-- **D-04 — Honest identification.** `Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-co/jobs)`
+- **D-04 — Honest identification.** `Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-jobs/ever-jobs)`
   unless the caller passes `userAgent`; the probe verified it is served.
 - **D-05 — Posted-time detail.** `liveStartAt` is a real timestamp, so the Spec 1696 helpers add
   `datePostedAt` (`exact`/`timestamp`). `datePosted` is unchanged (`toDateOnly(ms)`).

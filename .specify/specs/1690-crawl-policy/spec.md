@@ -108,7 +108,7 @@ DTO's retry/rate/UA fields (the context already carries them); outside any conte
 
 ### 4.2 Identity (User-Agent)
 
-Default UA: `Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-co/jobs)`
+Default UA: `Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-jobs/ever-jobs)`
 — the crawler convention used by Googlebot/bingbot: names the project, links to it,
 does not claim to be a browser. `EVER_JOBS_CRAWL_CONTACT` inserts an operator
 contact into that comment; `EVER_JOBS_CRAWL_FROM` adds a `From:` header.

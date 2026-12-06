@@ -102,7 +102,7 @@ open item; this lane does not change any adapter UA.
 | Pacing | >= `MIN_INTERVAL_MS` = 1,100 ms between request starts |
 | Budget | <= `MAX_VARIANTS_PER_COMPANY` = 3 requests per company, stopping at the first verified board |
 | Request | the board's first listing page only: Workday `POST .../wday/cxs/{tenant}/{site}/jobs` `{limit: 20, offset: 0, searchText: ''}`; Greenhouse `GET api.greenhouse.io/v1/boards/{slug}/jobs` (no `content=true`); Lever `?mode=json`; Ashby job-board; SmartRecruiters `postings?limit=100`; iCIMS `jobs/search?ss=1&in_iframe=1`; Avature `careers/SearchJobs/?jobOffset=0` |
-| Identity | `User-Agent: EverJobs-SourceVerifier/1.0 (+https://github.com/ever-co/jobs; one-off careers-listing check, max 1 req/s)`; no cookies, no browser headers, no bot-wall handling |
+| Identity | `User-Agent: EverJobs-SourceVerifier/1.0 (+https://github.com/ever-co/ever-jobs; one-off careers-listing check, max 1 req/s)`; no cookies, no browser headers, no bot-wall handling |
 | Gate | HTTP 200 and >= 1 title-bearing posting (`MIN_JOBS = 1`) |
 | Record | per attempt: backend, slug, URL, status, outcome (`verified`/`empty`/`http_error`/`network_error`/`bad_payload`), job count; per verified board: job count (backend total where exposed), date, up to 3 listings |
 

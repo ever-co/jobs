@@ -230,7 +230,7 @@ Direct integrations with major tech companies' career APIs.
 If your server logs show requests with a User-Agent like
 
 ```text
-Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-co/jobs)
+Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-jobs/ever-jobs)
 ```
 
 they come from an installation of Ever Jobs, this open-source job aggregator.
@@ -285,7 +285,7 @@ they come from an installation of Ever Jobs, this open-source job aggregator.
 ### Installation
 
 ```bash
-cd ever-jobs
+cd jobs
 npm install
 cp .env.example .env   # configure environment variables
 ```
@@ -1109,7 +1109,7 @@ After searching, the orchestrator applies post-processing:
 
 A custom `HttpClient` wraps Axios. Every request is governed by a **crawl policy** ([Spec 1690](.specify/specs/1690-crawl-policy/spec.md), operator guide [`docs/CRAWL_POLICY.md`](docs/CRAWL_POLICY.md)) resolved per request from a preset, environment variables, builtin limits for bulk ATS APIs, the plugin's manifest, operator per-site/per-host policies, and the search request's `crawl` object:
 
-- **Honest identity** — By default a User-Agent that names the project and links to it (`Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-co/jobs)`), optionally with your contact (`EVER_JOBS_CRAWL_CONTACT`) and a `From:` header. Plugins send their own UA only when their API requires it and they say why (USAJobs, HeadHunter). The pre-1690 browser UA is `EVER_JOBS_CRAWL_USER_AGENT=browser`.
+- **Honest identity** — By default a User-Agent that names the project and links to it (`Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-jobs/ever-jobs)`), optionally with your contact (`EVER_JOBS_CRAWL_CONTACT`) and a `From:` header. Plugins send their own UA only when their API requires it and they say why (USAJobs, HeadHunter). The pre-1690 browser UA is `EVER_JOBS_CRAWL_USER_AGENT=browser`.
 - **Per-host pacing** — A process-wide limiter caps requests in flight and spaces request starts per host (or registrable domain, or site): 4 in flight and 100 ms by default, higher builtin limits for the Greenhouse, Lever, Ashby and SmartRecruiters APIs, adaptive slow-down after 429/503. `rateDelayMin`/`rateDelayMax` are enforced through it. Optional idle gap after each answer (`minGapMs`), whole-host cool-down after a server error (`serverErrorCooldownMs`), and `EVER_JOBS_CRAWL_FLEET_SIZE` to keep several replicas within one policy (Spec 1714).
 - **Site-owner policies** — A host's own pace applies to every request to it, whichever plugin makes it (liveness probes and redirect hops included): `*.softy.pro` runs one request at a time across the domain, 1 s apart plus 0.5 s idle, and is locked so an API caller can only make it more polite; the operator can still override it per site or host ([Spec 1714](.specify/specs/1714-crawl-caller-lock-and-host-policies/spec.md), [For website operators](#for-website-operators)).
 - **Proxy rotation modes** — HTTP/HTTPS/SOCKS5 proxies with `per-host` (default: one stable proxy per site), `per-scrape`, `per-request` (round-robin, the pre-1690 behaviour) or `off`.

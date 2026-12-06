@@ -201,7 +201,7 @@ Follow-ups:
 - **D-09 — File encodings kept.** `remoteok.service.ts` keeps its UTF-8 BOM and LF endings; the new
   files are ASCII with LF.
 - **D-10 — Identifying User-Agent by default (review fixup, 2026-09-25).** The plugin now sends
-  `Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-co/jobs)` like the other
+  `Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-jobs/ever-jobs)` like the other
   rewritten boards; one live request with it on 2026-09-25 got HTTP 200 and the JSON feed (99
   jobs). `EVER_JOBS_REMOTEOK_LEGACY=ua` (or `all`) restores the pre-1707 browser User-Agent; a
   caller's `userAgent` wins in every mode. This supersedes the second sentence of D-08. Since the
