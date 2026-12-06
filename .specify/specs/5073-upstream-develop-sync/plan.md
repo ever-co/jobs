@@ -1,4 +1,4 @@
-# Plan: 5073 — Sync upstream `ever-jobs/ever-jobs:develop`
+# Plan: 5073 — Sync upstream `ever-co/jobs:develop`
 
 | Field | Value |
 | --- | --- |
@@ -14,7 +14,7 @@
 
 ## Phase 1 — Inspect upstream divergence
 
-- List commits behind `origin/develop` vs `ever-jobs/ever-jobs:develop`.
+- List commits behind `origin/develop` vs `ever-co/jobs:develop`.
 - Categorize into: CI/workflow, lockfile regen, dependabot bumps, plugin fixes.
 - Test-merge to identify conflicts.
 

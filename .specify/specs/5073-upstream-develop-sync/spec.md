@@ -1,4 +1,4 @@
-# Spec: 5073 — Sync upstream `ever-jobs/ever-jobs:develop` into fork
+# Spec: 5073 — Sync upstream `ever-co/jobs:develop` into fork
 
 | Field          | Value                                   |
 | -------------- | --------------------------------------- |
@@ -13,7 +13,7 @@
 
 ## 1. Problem Statement
 
-`MakeDeeply/ever-jobs` `develop` was 12 commits behind `ever-jobs/ever-jobs:develop`. A direct merge was unsafe because upstream commits regenerated `package-lock.json` and reintroduced `@upwork/node-upwork-oauth2` (removed in Spec 5068 for security).
+`MakeDeeply/ever-jobs` `develop` was 12 commits behind `ever-co/jobs:develop`. A direct merge was unsafe because upstream commits regenerated `package-lock.json` and reintroduced `@upwork/node-upwork-oauth2` (removed in Spec 5068 for security).
 
 ## 2. Goals
 
@@ -29,7 +29,7 @@
 
 ## 4. Changes Made
 
-- Cherry-picked upstream CI and plugin commits from `ever-jobs/ever-jobs:develop`:
+- Cherry-picked upstream CI and plugin commits from `ever-co/jobs:develop`:
   - `dff1372f`, `1487c36f` — Node-24 runner action versions.
   - `ce74a898` — grouped Dependabot config.
   - `f728aabf` — minor/patch version bumps in `package.json` (lockfile changes skipped and regenerated locally).

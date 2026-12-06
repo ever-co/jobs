@@ -13,7 +13,7 @@
 
 **Ever® Jobs™** searches job postings from **160+ sources** concurrently and returns aggregated, normalized results through a single REST API, **GraphQL API**, **CLI**, or **MCP server** for AI assistants. Sources span search-based job boards, ATS (Applicant Tracking System) boards, and company-specific career APIs. Each source is an independent, reusable NestJS package — making it easy to add new sources, consume individual packages in other projects, or deploy the full API.
 
-It is also used by our other platform, **Ever® Hust™ — The Anti-Hustle Career OS**: an open, agentic job-search platform that finds and evaluates opportunities, tailors your applications, and then tracks every application from the initial search all the way to a signed offer, see: <https://github.com/ever-hust/ever-hust> (AGPL v3)
+It is also used by our other platform, **Ever® Hust™ — The Anti-Hustle Career OS**: an open, agentic job-search platform that finds and evaluates opportunities, tailors your applications, and then tracks every application from the initial search all the way to a signed offer, see: <https://github.com/ever-co/hust> (AGPL v3)
 
 ### Search-Based Job Boards (109)
 
@@ -258,7 +258,7 @@ they come from an installation of Ever Jobs, this open-source job aggregator.
   an hour at a time, in each process that received it). Then tell us, or the
   installation's contact, what pace you need.
 - **How to reach the project.** Open an issue at
-  <https://github.com/ever-jobs/ever-jobs/issues>: name the host, the time window, and
+  <https://github.com/ever-co/jobs/issues>: name the host, the time window, and
   the User-Agent and `From:` header you saw, and say what you would like us to change.
 - **A policy for your site, in every installation.** We can ship a site-owner policy
   for your hosts, as we did for Softy (one shared server for all its clients): one
@@ -285,7 +285,7 @@ they come from an installation of Ever Jobs, this open-source job aggregator.
 ### Installation
 
 ```bash
-cd ever-jobs
+cd jobs
 npm install
 cp .env.example .env   # configure environment variables
 ```
@@ -1512,14 +1512,14 @@ All other brand and product names are trademarks, registered trademarks, or serv
 
 ## 💪 Thanks to our Contributors
 
-See our contributors list in [CONTRIBUTORS.md](https://github.com/ever-jobs/ever-jobs/blob/develop/.github/CONTRIBUTORS.md).
-You can also view a full list of our [contributors tracked by GitHub](https://github.com/ever-jobs/ever-jobs/graphs/contributors).
+See our contributors list in [CONTRIBUTORS.md](https://github.com/ever-co/jobs/blob/develop/.github/CONTRIBUTORS.md).
+You can also view a full list of our [contributors tracked by GitHub](https://github.com/ever-co/jobs/graphs/contributors).
 
-<img src="https://contributors-img.web.app/image?repo=ever-jobs/ever-jobs" />
+<img src="https://contributors-img.web.app/image?repo=ever-co/jobs" />
 
 ## ⭐ Star History
 
-[![Star History Chart](https://api.star-history.com/svg?repos=ever-jobs/ever-jobs&type=Date)](https://star-history.com/#ever-jobs/ever-jobs&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=ever-co/jobs&type=Date)](https://star-history.com/#ever-co/jobs&Date)
 
 ## Credits
 
@@ -1533,5 +1533,5 @@ You can also view a full list of our [contributors tracked by GitHub](https://gi
 
 ## 🔥 P.S
 
-- If you are running any business or doing freelance, check our new project [Ever Gauzy](https://github.com/ever-co/ever-gauzy) - Open Business Management Platform (ERP/CRM/HRM)
+- If you are running any business or doing freelance, check our new project [Ever Gauzy](https://github.com/ever-co/gauzy) - Open Business Management Platform (ERP/CRM/HRM)
 - [We are Hiring: remote TypeScript / NodeJS / NestJS / Angular & React developers](https://github.com/ever-co/jobs#available-positions)
