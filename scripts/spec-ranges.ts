@@ -27,6 +27,12 @@ export interface SpecRange {
    * without changing the shared allocator logic for any other fork.
    */
   policy?: string;
+  /**
+   * Optional other `owner/repo` names that resolve to this band. A renamed
+   * repository keeps its old name here, so a checkout whose `origin` still
+   * points at the old name (GitHub redirects it) mints in the same band.
+   */
+  aliases?: string[];
 }
 
 /** Result of allocating in a band: the number to mint plus any reserved slots. */
@@ -79,13 +85,22 @@ export function parseOriginRepo(url: string): string | null {
   return `${owner}/${repo}`.toLowerCase();
 }
 
-/** Find the band reserved for a given `owner/repo` (case-insensitive). */
+/**
+ * Find the band reserved for a given `owner/repo` (case-insensitive), by its
+ * `repo` or one of its `aliases`.
+ */
 export function findRangeForRepo(
   ranges: SpecRange[],
   repo: string,
 ): SpecRange | null {
   const key = repo.toLowerCase();
-  return ranges.find((r) => r.repo.toLowerCase() === key) ?? null;
+  return (
+    ranges.find(
+      (r) =>
+        r.repo.toLowerCase() === key ||
+        (r.aliases ?? []).some((a) => a.toLowerCase() === key),
+    ) ?? null
+  );
 }
 
 /** Parse the leading integer from a spec directory name, e.g. `5008-foo` -> 5008. */
