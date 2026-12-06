@@ -39,6 +39,6 @@ export const COUNTRY_TO_LOCALE: Partial<Record<Country, string>> = {
 };
 
 export const DEFAULT_LOCALE = 'en_US';
-export const DEFAULT_USER_AGENT = 'EverJobs/1.0 (+https://github.com/ever-co/ever-jobs)';
+export const DEFAULT_USER_AGENT = 'EverJobs/1.0 (+https://github.com/ever-co/jobs)';
 export const MAX_PAGE = 10;
 export const DEFAULT_PAGE_SIZE = 50;

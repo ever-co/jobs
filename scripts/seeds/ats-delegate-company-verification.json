@@ -1,6 +1,6 @@
 {
   "generatedAt": "2026-09-24",
-  "userAgent": "EverJobs-SourceVerifier/1.0 (+https://github.com/ever-co/ever-jobs; one-off careers-listing check, max 1 req/s)",
+  "userAgent": "EverJobs-SourceVerifier/1.0 (+https://github.com/ever-co/jobs; one-off careers-listing check, max 1 req/s)",
   "minIntervalMs": 1100,
   "requests": 98,
   "note": "Merged record of the live verification runs of scripts/probe-ats-delegate-company-source.ts (Spec 1735). Keyed by backend:slug. One listing request per attempt, serial, >=1.1 s apart.",

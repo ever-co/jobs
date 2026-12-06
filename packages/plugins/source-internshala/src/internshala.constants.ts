@@ -35,7 +35,7 @@ export const INTERNSHALA_HEADERS: Readonly<Record<string, string>> = {
  * full listing markup to it when probed; no browser UA is needed.
  */
 export const INTERNSHALA_DEFAULT_USER_AGENT =
-  'Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-jobs/ever-jobs)';
+  'Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-co/jobs)';
 
 export const INTERNSHALA_DEFAULT_RESULTS = 15;
 

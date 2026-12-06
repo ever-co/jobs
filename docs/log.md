@@ -5,6 +5,21 @@
 
 ---
 
+## 2026-12-06 — Follow the repo rename to `ever-co/jobs` in the spec-number band and the crawler User-Agent
+
+**Why.** The repository moved from `ever-jobs/ever-jobs` to `ever-co/jobs` on 2026-12-06. `scripts/next-spec-number.ts` finds the fork's band from `git remote get-url origin`, and `.specify/ranges.json` keyed the upstream band (1–4999) on `ever-jobs/ever-jobs`, so `npm run spec:next` failed with "No reserved range" in a fresh `ever-co/jobs` clone. The crawler's default User-Agent still linked operators to the old URL.
+
+**Change.**
+- `.specify/ranges.json`: the upstream row is now `repo: "ever-co/jobs"` with `aliases: ["ever-jobs/ever-jobs"]`, so checkouts whose `origin` still names the old repo (GitHub redirects it) mint in the same band. `scripts/spec-ranges.ts` gains the optional `aliases` field, and `findRangeForRepo` matches `repo` or any alias, case-insensitively. Bands, policies and the MakeDeeply row are unchanged.
+- `EVER_JOBS_UA_INFO_URL` (same name) is now `https://github.com/ever-co/jobs`, so the default UA is `Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-co/jobs)`. The plugins that declare the same honest UA (inhire, wttj, bdjobs, careerjet, internshala, jobsbylevel, remoteok, simplifyjobs, solidjobs, wellfound) and the ATS-delegate probe's `EverJobs-SourceVerifier/1.0` UA follow. The robots.txt product token stays `EverJobs`.
+- Tests and the Spec 1690 golden fixture pin the new URL. The README, `docs/CRAWL_POLICY.md`, `docs/FAQ.md`, the specs that quote the UA (1690, 1692, 1707, 1708, 1711, 1715, 1735), `tool_manifest.json` and `.claude/ecc-tools.json` name the new repo. Past entries in this log and in `docs/API_CHANGELOG.md` are history and keep the old URL.
+
+**Validation.** New tests in `scripts/__tests__/spec-ranges.spec.ts`: `findRangeForRepo` resolves a renamed band by its new name and its alias, and the shipped registry gives band 1–4999 to both `ever-co/jobs` and `ever-jobs/ever-jobs` (and 5001+ to MakeDeeply).
+
+**Files:** `.specify/ranges.json`, `.specify/README.md`, `scripts/spec-ranges.ts`, `scripts/__tests__/spec-ranges.spec.ts`, `packages/common/src/http/crawl/defaults.ts`, ten plugin `*.constants.ts`, `scripts/probe-ats-delegate-company-source.ts`, `scripts/seeds/ats-delegate-company-verification.json`, `packages/common/__tests__/{crawl-env,crawl-robots}.spec.ts`, `packages/common/__tests__/fixtures/crawl-resolve-golden-1690.json`, the remoteok and wttj tests, `docs/API_CHANGELOG.md`, `docs/CRAWL_POLICY.md`, `docs/FAQ.md`, `README.md`, seven spec files, `tool_manifest.json`, `.claude/ecc-tools.json`.
+
+---
+
 ## 2026-12-01 — Lead-lane review follow-up (T-3019)
 
 ### Test: the Spec 1689 linear-time tests of seven company plugins check growth, not milliseconds (T-3019)

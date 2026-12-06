@@ -91,6 +91,27 @@ describe('findRangeForRepo', () => {
   it('returns null when no band matches', () => {
     expect(findRangeForRepo(BANDS, 'acme/ever-jobs')).toBeNull();
   });
+
+  it('matches a renamed repo by its new name and by its old name (alias)', () => {
+    const renamed: SpecRange[] = [
+      {
+        fork: 'ever-jobs',
+        repo: 'ever-co/jobs',
+        aliases: ['ever-jobs/ever-jobs'],
+        start: 1,
+        end: 4999,
+      },
+      MAKEDEEPLY_RESERVE,
+    ];
+    expect(findRangeForRepo(renamed, 'ever-co/jobs')?.fork).toBe('ever-jobs');
+    expect(findRangeForRepo(renamed, 'Ever-Jobs/Ever-Jobs')?.fork).toBe(
+      'ever-jobs',
+    );
+    expect(findRangeForRepo(renamed, 'makedeeply/ever-jobs')?.fork).toBe(
+      'makedeeply',
+    );
+    expect(findRangeForRepo(renamed, 'ever-co/ever-jobs')).toBeNull();
+  });
 });
 
 describe('extractSpecNumber', () => {
@@ -340,6 +361,29 @@ describe('computeNextSpecNumber', () => {
       });
       process.env.SPEC_FORK_REPO = 'tiny/x';
       await expect(computeNextSpecNumber(root)).rejects.toThrow(/exhausted/);
+    } finally {
+      await rmRf(root);
+    }
+  });
+
+  it('the shipped registry gives the upstream band to ever-co/jobs and to its old name', async () => {
+    let root: string | null = null;
+    try {
+      const shipped = await fs.readFile(
+        path.resolve(__dirname, '..', '..', '.specify', 'ranges.json'),
+        'utf8',
+      );
+      root = await makeRepo({
+        '.specify/ranges.json': shipped,
+        '.specify/specs/1735-upstream-last/spec.md': '# x\n',
+        '.specify/specs/5001-fork/spec.md': '# x\n',
+      });
+      for (const remote of ['ever-co/jobs', 'ever-jobs/ever-jobs']) {
+        process.env.SPEC_FORK_REPO = remote;
+        expect(await computeNextSpecNumber(root)).toBe(1736);
+      }
+      process.env.SPEC_FORK_REPO = 'makedeeply/ever-jobs';
+      expect(await computeNextSpecNumber(root)).toBe(5002);
     } finally {
       await rmRf(root);
     }

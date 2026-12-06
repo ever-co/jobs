@@ -102,7 +102,7 @@ still reaches for list pages and keeps asking when the server pushes back:
 | FR-17 | `SOFTY_LEGACY` (comma list, table §7.2) restores individual pre-1715 behaviours; unknown tokens are warned once and ignored; `all` = every token. | — | must |
 | FR-18 | Integration test with the real `HttpClient` and limiter against a local HTTP server (loopback allowed through `EVER_JOBS_CRAWL_EGRESS_ALLOW_HOSTS`), §8.2, including a control run with the legacy switches that shows the old sequence. | G26 | must |
 | FR-19 | The live Softy e2e runs only on `schedule` / `workflow_dispatch` or when `EVER_JOBS_LIVE_SOFTY=1`; on push/PR it is skipped with a visible reason (the spec stays in the repo). When live, it also asserts the first request was `/sitemap.xml`. | G26, G30 | must |
-| FR-20 | `README.md` gains a short "For website operators" section, reachable from the UA URL (`https://github.com/ever-jobs/ever-jobs`): what `EverJobs/1.0` means, default pacing, that the code is self-hosted by many people (so traffic may not be ours), how to reach the project (GitHub issues), and how a site can get a site-owner policy like Softy's. | G1 (part) | must |
+| FR-20 | `README.md` gains a short "For website operators" section, reachable from the UA URL (`https://github.com/ever-co/jobs`): what `EverJobs/1.0` means, default pacing, that the code is self-hosted by many people (so traffic may not be ours), how to reach the project (GitHub issues), and how a site can get a site-owner policy like Softy's. | G1 (part) | must |
 
 **Review round 2 (2026-09-27).** Plugin halves of the confirmed review findings; each keeps
 the old behaviour behind the switch named.

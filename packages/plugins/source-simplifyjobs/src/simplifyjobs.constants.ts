@@ -37,7 +37,7 @@ export const SIMPLIFYJOBS_BRANCH_RE = /^[\w./-]{1,100}$/;
 
 /** Honest identification: who we are and where to read about us. */
 export const SIMPLIFYJOBS_USER_AGENT =
-  'Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-jobs/ever-jobs)';
+  'Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-co/jobs)';
 /** Product token matched against robots.txt `User-agent` lines. */
 export const SIMPLIFYJOBS_ROBOTS_TOKEN = 'everjobs';
 

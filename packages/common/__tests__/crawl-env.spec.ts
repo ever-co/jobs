@@ -110,7 +110,7 @@ describe('crawl policy env (Spec 1690)', () => {
     it('inserts the contact into the default UA comment', () => {
       const cfg = parse({ [CRAWL_ENV.USER_AGENT]: 'default', [CRAWL_ENV.CONTACT]: 'ops@acme.example' });
       expect(cfg.global.userAgent).toBe(
-        'Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-jobs/ever-jobs; ops@acme.example)',
+        'Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-co/jobs; ops@acme.example)',
       );
       expect(cfg.contact).toBe('ops@acme.example');
       expect(cfg.warnings).toEqual([]);
