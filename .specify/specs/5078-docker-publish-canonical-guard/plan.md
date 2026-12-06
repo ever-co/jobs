@@ -10,7 +10,7 @@
 
 Add a job-level `if:` guard to both jobs in `docker-build-publish.yml` so they run only in the canonical repository. Using a job-level condition (rather than a step-level one) means forks spend zero runner time — the whole job is skipped before checkout, instead of building the image and only then failing the push.
 
-`github.repository` resolves to the full `owner/repo` of the repository the run belongs to, so `github.repository == 'ever-jobs/ever-jobs'` is true only in the canonical repo and false in every fork. No secrets, vars, or inputs are involved, so the guard cannot be misconfigured per-environment.
+`github.repository` resolves to the full `owner/repo` of the repository the run belongs to, so `github.repository == 'ever-co/jobs'` is true only in the canonical repo and false in every fork. No secrets, vars, or inputs are involved, so the guard cannot be misconfigured per-environment.
 
 The change is intentionally minimal: tags, cache, runners, triggers, and permissions are untouched, so canonical-repo publishing is byte-for-byte unchanged.
 
