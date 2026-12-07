@@ -7,7 +7,7 @@ export const REMOTEOK_API_URL = 'https://remoteok.com/api';
  * it on 2026-09-25 got HTTP 200 and the JSON feed.
  */
 export const REMOTEOK_USER_AGENT =
-  'Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-jobs/ever-jobs)';
+  'Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-co/jobs)';
 
 /** The browser User-Agent sent before; `EVER_JOBS_REMOTEOK_LEGACY=ua` restores it. */
 export const REMOTEOK_LEGACY_USER_AGENT =

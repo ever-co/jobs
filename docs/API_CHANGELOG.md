@@ -1,5 +1,11 @@
 # API Changelog
 
+### [Unreleased] - 2026-12-06
+
+#### Changed
+
+- **The default crawler User-Agent links to the repository's new home**: `Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-co/jobs)` (was `+https://github.com/ever-jobs/ever-jobs`; the repository moved to `ever-co/jobs`). The product token `EverJobs` is unchanged, so robots.txt groups for `EverJobs` still match. A UA you set yourself is sent as before.
+
 ### [Unreleased] - 2026-12-01
 
 #### Fixed
