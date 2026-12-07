@@ -71,7 +71,8 @@ export function applyCliExclusions(input: ScraperInputDto, jobs: JobPostDto[]): 
   if (!hasExclusionInput(input)) return jobs;
   const { kept, metrics } = applyJobExclusions(jobs, exclusionSpecFromInput(input));
   const byTerm = metrics.byTerm.map((t) => `${t.term}=${t.count}`).join(', ');
-  console.error(`Excluded ${metrics.excludedCount} jobs${byTerm ? ` (by term: ${byTerm})` : ''}`);
+  const breakdown = byTerm ? ` (by term: ${byTerm})` : '';
+  console.error(`Excluded ${metrics.excludedCount} jobs${breakdown}`);
   for (const ignored of metrics.ignoredTerms) {
     console.error(`Ignored exclusion term "${ignored.term}" (${ignored.reason})`);
   }
@@ -254,39 +255,38 @@ export class SearchCommand extends CommandRunner {
     const content = this.formatOutput(outputJobs, format, withDescription);
     this.writeOutput(content, options);
 
-    // Append analysis if --analyze flag is set
-    if (options.analyze && jobs.length > 0) {
-      // T-2605 — the flag the jobs were scraped with (--enforce-annual-salary, or the --stdin JSON).
-      const analysis = this.analyticsService.analyze(jobs, {
-        enforceAnnualSalary: input.enforceAnnualSalary,
-      });
+    if (!options.analyze || jobs.length === 0) return;
+
+    // T-2605 — the flag the jobs were scraped with (--enforce-annual-salary, or the --stdin JSON).
+    const analysis = this.analyticsService.analyze(jobs, {
+      enforceAnnualSalary: input.enforceAnnualSalary,
+    });
+    console.error('');
+    console.error('=== Analysis ===');
+    console.error(`Total: ${analysis.summary.totalJobs} jobs`);
+    console.error(`Remote: ${analysis.summary.remoteCount} (${analysis.summary.remotePercentage}%)`);
+    console.error(`With salary: ${analysis.summary.withSalaryCount}`);
+    if (analysis.summary.salaryStats) {
+      const s = analysis.summary.salaryStats;
+      // T-2522 — annualised figures in the currency the analysis reports, not a fixed "$".
+      console.error(`Salary range (${s.currency}): ${s.minSalary.toLocaleString()} - ${s.maxSalary.toLocaleString()} (avg ${s.avgSalary.toLocaleString()})`);
+    }
+    console.error('');
+    console.error('--- By Site ---');
+    for (const [site, count] of Object.entries(analysis.summary.bySite)) {
+      console.error(`  ${site}: ${count}`);
+    }
+    if (Object.keys(analysis.summary.byJobType).length > 0) {
       console.error('');
-      console.error('=== Analysis ===');
-      console.error(`Total: ${analysis.summary.totalJobs} jobs`);
-      console.error(`Remote: ${analysis.summary.remoteCount} (${analysis.summary.remotePercentage}%)`);
-      console.error(`With salary: ${analysis.summary.withSalaryCount}`);
-      if (analysis.summary.salaryStats) {
-        const s = analysis.summary.salaryStats;
-        // T-2522 — annualised figures in the currency the analysis reports, not a fixed "$".
-        console.error(`Salary range (${s.currency}): ${s.minSalary.toLocaleString()} - ${s.maxSalary.toLocaleString()} (avg ${s.avgSalary.toLocaleString()})`);
+      console.error('--- By Job Type ---');
+      for (const [type, count] of Object.entries(analysis.summary.byJobType)) {
+        console.error(`  ${type}: ${count}`);
       }
-      console.error('');
-      console.error('--- By Site ---');
-      for (const [site, count] of Object.entries(analysis.summary.bySite)) {
-        console.error(`  ${site}: ${count}`);
-      }
-      if (Object.keys(analysis.summary.byJobType).length > 0) {
-        console.error('');
-        console.error('--- By Job Type ---');
-        for (const [type, count] of Object.entries(analysis.summary.byJobType)) {
-          console.error(`  ${type}: ${count}`);
-        }
-      }
-      console.error('');
-      console.error('--- Top Companies ---');
-      for (const co of analysis.companies.slice(0, 10)) {
-        console.error(`  ${co.companyName}: ${co.openPositions} positions`);
-      }
+    }
+    console.error('');
+    console.error('--- Top Companies ---');
+    for (const co of analysis.companies.slice(0, 10)) {
+      console.error(`  ${co.companyName}: ${co.openPositions} positions`);
     }
   }
 
@@ -428,7 +428,7 @@ export class SearchCommand extends CommandRunner {
   @Option({ flags: '--stdin', description: 'Read JSON input from stdin (for LLM/programmatic usage)' })
   parseStdin(): boolean { return true; }
 
-  @Option({ flags: '-s, --site [sites...]', description: 'Sites to search: linkedin, indeed, glassdoor, zip_recruiter, google, bayt, naukri, bdjobs, internshala, exa, upwork, ashby, greenhouse, lever, workable, smartrecruiters, rippling, workday' })
+  @Option({ flags: '-s, --site [sites...]', description: 'Sites to search: cerulean, linkedin, indeed, glassdoor, zip_recruiter, google, bayt, naukri, bdjobs, internshala, exa, upwork, ashby, greenhouse, lever, workable, smartrecruiters, rippling, workday' })
   parseSite(val: string, acc?: string[]): string[] {
     return (acc ?? []).concat(val);
   }

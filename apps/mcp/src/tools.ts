@@ -344,6 +344,7 @@ const SOURCES: SourceInfo[] = [
   { name: 'Glassdoor', id: 'glassdoor', type: 'job_board', requires_company_slug: false, description: 'Job board with company reviews and salary data' },
   { name: 'ZipRecruiter', id: 'zip_recruiter', type: 'job_board', requires_company_slug: false, description: 'AI-powered job matching platform' },
   { name: 'Google Jobs', id: 'google', type: 'job_board', requires_company_slug: false, description: 'Google job search aggregator' },
+  { name: 'Cerulean', id: 'cerulean', type: 'job_board', requires_company_slug: false, description: 'Jobs at luxury houses worldwide' },
   { name: 'Dice', id: 'dice', type: 'job_board', requires_company_slug: false, description: 'Technology-focused job board' },
   { name: 'SimplyHired', id: 'simplyhired', type: 'job_board', requires_company_slug: false, description: 'General job search engine' },
   { name: 'Monster', id: 'monster', type: 'job_board', requires_company_slug: false, description: 'One of the original job boards' },
@@ -702,12 +703,19 @@ async function runJobSearch(params: JobSearchParams): Promise<JobSearchOutcome> 
  * Answers from the jobs {@link searchJobs} remembered and makes no API request;
  * an unknown job is an error asking the caller to search first.
  */
-export async function getJobDetails(params: {
+export function getJobDetails(params: {
   jobUrl?: string;
   jobId?: string;
 }): Promise<JobDetailsResponse> {
-  const idKey = lookupKey('id', params.jobId);
-  const urlKey = lookupKey('url', params.jobUrl);
+  // Snapshot the cache at call time and return lookup errors as rejected promises.
+  return new Promise((resolve) => {
+    resolve(readCachedJobDetails(params.jobId, params.jobUrl));
+  });
+}
+
+function readCachedJobDetails(jobId?: string, jobUrl?: string): JobDetailsResponse {
+  const idKey = lookupKey('id', jobId);
+  const urlKey = lookupKey('url', jobUrl);
   if (!idKey && !urlKey) {
     throw new Error('Either job_url or job_id must be provided');
   }
@@ -929,13 +937,9 @@ export function compareSources(): {
  * per location when `locations` is set), so its answer can be far longer.
  */
 export function normalizeSearchLimit(limit: unknown): number {
-  const n =
-    typeof limit === 'number'
-      ? limit
-      : typeof limit === 'string' && limit.trim() !== ''
-        ? Number(limit)
-        : NaN;
-  if (!(n >= 1)) return MCP_DEFAULT_SEARCH_LIMIT;
+  if (typeof limit !== 'number' && typeof limit !== 'string') return MCP_DEFAULT_SEARCH_LIMIT;
+  const n = Number(limit);
+  if (Number.isNaN(n) || n < 1) return MCP_DEFAULT_SEARCH_LIMIT;
   return Math.min(Math.floor(n), MCP_MAX_SEARCH_LIMIT);
 }
 
@@ -958,13 +962,14 @@ export function takeJobsAcrossSources<T extends { source: string }>(jobs: T[], l
   });
   const queues = [...bySource.values()];
   const picked: number[] = [];
-  for (let round = 0; picked.length < limit; round++) {
+  for (let round = 0; round < limit && picked.length < limit; round++) {
     for (const queue of queues) {
       if (round < queue.length) picked.push(queue[round]);
-      if (picked.length === limit) break;
+      if (picked.length >= limit) break;
     }
   }
-  return picked.sort((a, b) => a - b).map((index) => jobs[index]);
+  picked.sort((a, b) => a - b);
+  return picked.map((index) => jobs[index]);
 }
 
 /**
@@ -1046,7 +1051,8 @@ function requestedSites(params: JobSearchParams): string[] | undefined {
  * Returns `undefined` for an empty result.
  */
 export function cleanList(value: unknown, maxItems: number, maxLength: number): string[] | undefined {
-  const raw = typeof value === 'string' ? [value] : Array.isArray(value) ? value : [];
+  const raw = typeof value === 'string' ? [value] : value;
+  if (!Array.isArray(raw)) return undefined;
   const out = raw
     .filter((v): v is string => typeof v === 'string')
     .map((v) => v.trim())
