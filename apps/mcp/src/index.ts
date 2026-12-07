@@ -44,7 +44,7 @@ function createServer(): Server {
   );
 
   // ── Tool Listing ─────────────────────────────────────────────────────
-  server.setRequestHandler(ListToolsRequestSchema, async () => ({
+  server.setRequestHandler(ListToolsRequestSchema, () => ({
     tools: [
       {
         name: 'search_jobs',
@@ -319,7 +319,7 @@ function createServer(): Server {
   });
 
   // ── Resources ────────────────────────────────────────────────────────
-  server.setRequestHandler(ListResourcesRequestSchema, async () => ({
+  server.setRequestHandler(ListResourcesRequestSchema, () => ({
     resources: [
       {
         uri: 'everjobs://sources',
@@ -336,7 +336,7 @@ function createServer(): Server {
     ],
   }));
 
-  server.setRequestHandler(ReadResourceRequestSchema, async (request) => {
+  server.setRequestHandler(ReadResourceRequestSchema, (request) => {
     const { uri } = request.params;
 
     switch (uri) {
@@ -444,8 +444,9 @@ Use compare_sources to see all available sources grouped by type.
  * request, which scales horizontally and needs no session store. Stdio stays the default for
  * CLI/desktop use.
  */
-async function startHttp(): Promise<void> {
+function startHttp(): void {
   const app = express();
+  app.disable('x-powered-by');
   app.use(express.json({ limit: '1mb' }));
 
   app.get('/health', (_req, res) => {
@@ -484,7 +485,7 @@ async function startHttp(): Promise<void> {
 
 async function main(): Promise<void> {
   if (process.env.MCP_TRANSPORT === 'http') {
-    await startHttp();
+    startHttp();
     return;
   }
   const server = createServer();

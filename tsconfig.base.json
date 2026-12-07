@@ -1873,7 +1873,6 @@
       "@ever-jobs/source-company-vightaero": ["packages/plugins/source-company-vightaero/src/index.ts"],
       "@ever-jobs/source-company-trossenrobotics": ["packages/plugins/source-company-trossenrobotics/src/index.ts"],
       "@ever-jobs/source-company-syncere": ["packages/plugins/source-company-syncere/src/index.ts"],
-      "@ever-jobs/source-company-launchpadbuild_ai": ["packages/plugins/source-company-launchpadbuild_ai/src/index.ts"],
       "@ever-jobs/source-company-thespaceportcompany": ["packages/plugins/source-company-thespaceportcompany/src/index.ts"],
       "@ever-jobs/source-company-thinkorbital": ["packages/plugins/source-company-thinkorbital/src/index.ts"],
       "@ever-jobs/source-company-deftai_co": ["packages/plugins/source-company-deftai_co/src/index.ts"],

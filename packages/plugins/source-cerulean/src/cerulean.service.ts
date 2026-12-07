@@ -79,6 +79,24 @@ function mapListing(raw: z.infer<typeof listingSchema>, now: number, cutoff?: nu
   });
 }
 
+function collectListings(rows: unknown[], jobs: Map<string, JobPostDto>, wanted: number, now: number, cutoff?: number): void {
+  for (const row of rows) {
+    const parsed = listingSchema.safeParse(row);
+    if (!parsed.success || jobs.has(parsed.data.slug)) continue;
+    const job = mapListing(parsed.data, now, cutoff);
+    if (!job) continue;
+    jobs.set(parsed.data.slug, job);
+    if (jobs.size === wanted) return;
+  }
+}
+
+function pageFailure(error: unknown, partial: boolean): ScrapeDiagnostics {
+  const failure = error instanceof z.ZodError
+    ? new ScrapeDiagnostics('fetch_error', 'Cerulean returned an invalid search response')
+    : classifyScrapeError(error);
+  return partial ? new ScrapeDiagnostics('partial', failure.detail) : failure;
+}
+
 @SourcePlugin({
   site: Site.CERULEAN,
   name: 'Cerulean',
@@ -103,40 +121,29 @@ export class CeruleanService implements IScraper {
       caCert: input.caCert,
       timeout: input.requestTimeout,
     });
-    const jobs: JobPostDto[] = [];
-    const seen = new Set<string>();
+    const jobs = new Map<string, JobPostDto>();
     const now = Date.now();
     const cutoff = input.hoursOld == null ? undefined : now - input.hoursOld * 3_600_000;
+    let diagnostics: ScrapeDiagnostics | undefined;
     try {
-      for (let page = 0; page < MAX_PAGES && offset <= MAX_OFFSET && jobs.length < wanted; page++) {
+      for (let page = 0; page < MAX_PAGES && offset <= MAX_OFFSET && jobs.size < wanted; page++) {
         const response = await client.get<unknown>(SEARCH_URL, {
           params: {
             query: input.searchTerm || undefined,
             location: input.location || undefined,
             'employment-type': employment,
-            limit: cutoff === undefined ? Math.min(PAGE_SIZE, wanted - jobs.length) : PAGE_SIZE,
+            limit: cutoff === undefined ? Math.min(PAGE_SIZE, wanted - jobs.size) : PAGE_SIZE,
             offset,
           },
         });
         const { results, hasMore } = pageSchema.parse(response.data);
-        for (const row of results) {
-          const parsed = listingSchema.safeParse(row);
-          if (!parsed.success || seen.has(parsed.data.slug)) continue;
-          const job = mapListing(parsed.data, now, cutoff);
-          if (!job) continue;
-          seen.add(parsed.data.slug);
-          jobs.push(job);
-          if (jobs.length === wanted) break;
-        }
+        collectListings(results, jobs, wanted, now, cutoff);
         if (!hasMore || results.length === 0) break;
         offset += results.length;
       }
     } catch (error) {
-      const failure = error instanceof z.ZodError
-        ? new ScrapeDiagnostics('fetch_error', 'Cerulean returned an invalid search response')
-        : classifyScrapeError(error);
-      return new JobResponseDto(jobs, jobs.length ? new ScrapeDiagnostics('partial', failure.detail) : failure);
+      diagnostics = pageFailure(error, jobs.size > 0);
     }
-    return new JobResponseDto(jobs);
+    return new JobResponseDto(Array.from(jobs.values()), diagnostics);
   }
 }
