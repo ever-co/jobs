@@ -5,6 +5,21 @@
 
 ---
 
+## 2026-12-13 — Update the packages with open security advisories
+
+**Why.** `package-lock.json` still locked versions with published advisories, four of them critical: `cross-spawn` 7.0.6, `proxy-addr` 2.0.7 and `handlebars` 4.7.9 (two).
+
+**Change.**
+- `package.json`: the security overrides move to the fixed versions: `multer` 2.5.0, `qs` 6.17.2, `ws` 8.23.2 (`openai`, `@nestjs/graphql`), `undici` 6.29.2 (`testcontainers`), `body-parser` 1.20.9 (`express`, `@nestjs/platform-express`), `fast-uri` ^3.1.9, `js-yaml` ^4.3.3 and ^3.15.3. `axios` is now ^1.22.0.
+- `package-lock.json`: 27 packages move inside their major, among them `cross-spawn` 7.1.2, `proxy-addr` 2.0.8, `handlebars` 4.7.10, `hono` 4.13.26, `undici` 7.30.5 and `@modelcontextprotocol/sdk` 1.32.2. `@hono/node-server` goes from 1.19.17 to 2.1.11; only the MCP SDK uses it, and its range allows both.
+- `proxy-from-env` ^2.1.0 becomes a dependency of the root `package.json`. The egress guard (`packages/common/src/http/http-client.ts`, Spec 1690 §4.8) loads it to learn whether a request skips the forward proxy, and until now it was there only because axios depended on it. axios 1.22 carries its own copy, so without the declaration a `NO_PROXY` host behind `HTTPS_PROXY` would go out with no DNS guard. The existing case "with HTTPS_PROXY set, a NO_PROXY host goes direct and is DNS-guarded" covers it.
+
+**Not included.** `@graphql-tools/utils` 12.0.2 needs `@nestjs/graphql` 14 and with it NestJS 12; `zod` 4.6.6 and `nx` 22.7.10 are majors too. Each needs its own change. Do not run a blanket `npm audit fix` on this lockfile: it takes `prisma` down to 6.12.0 while `@prisma/client` stays at 6.19.3, and it drops `openai`, which `exa-js` requires.
+
+**Files:** `package.json`, `package-lock.json`, `packages/common/src/http/http-client.ts` (comment), `docs/log.md`.
+
+---
+
 ## 2026-12-06 — Follow the repo rename to `ever-co/jobs` in the spec-number band and the crawler User-Agent
 
 **Why.** The repository moved from `ever-jobs/ever-jobs` to `ever-co/jobs` on 2026-12-06. `scripts/next-spec-number.ts` finds the fork's band from `git remote get-url origin`, and `.specify/ranges.json` keyed the upstream band (1–4999) on `ever-jobs/ever-jobs`, so `npm run spec:next` failed with "No reserved range" in a fresh `ever-co/jobs` clone. The crawler's default User-Agent still linked operators to the old URL.
