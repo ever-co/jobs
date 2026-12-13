@@ -109,8 +109,9 @@ const IDENTITY_KEY = '__everJobsCrawlIdentity';
 const ENV_PROXY_VARS = ['HTTP_PROXY', 'HTTPS_PROXY', 'ALL_PROXY', 'http_proxy', 'https_proxy', 'all_proxy'];
 
 /**
- * axios' own resolver of `HTTP(S)_PROXY` / `NO_PROXY` (the `proxy-from-env`
- * package axios depends on), loaded lazily; null when it cannot be loaded, in
+ * The resolver of `HTTP(S)_PROXY` / `NO_PROXY` that axios follows (it used to
+ * depend on `proxy-from-env` and now carries an adapted copy, so the root
+ * package.json declares it), loaded lazily; null when it cannot be loaded, in
  * which case an env-configured proxy keeps the axios default agents as before.
  */
 let proxyForUrl: ((url: string) => string) | null | undefined;
