@@ -6,6 +6,10 @@ import {
 } from './search-config';
 import { resolvePersistSearch } from './store-config';
 import { resolveShutdownDrainTimeoutMs } from './shutdown-config';
+import { resolveTrustProxy } from './trust-proxy-config';
+import { resolveGraphqlEnabled } from './graphql-config';
+import { resolveDeadlineAllowUnbounded, resolveSearchDeadlineMaxMs } from './search-deadline-config';
+import { resolveIncludeRawConfig } from './include-raw-config';
 import {
   crawlBuiltinHostsDisabled,
   crawlFleetSize,
@@ -42,6 +46,8 @@ export default () => {
     return Number.isNaN(n) ? fallback : n;
   };
 
+  const fanoutDeadlineMs = resolveFanoutDeadlineMs(process.env);
+
   return {
     port: parseInt(process.env.PORT, 3001),
 
@@ -52,6 +58,13 @@ export default () => {
       headerName: process.env.API_KEY_HEADER_NAME || 'x-api-key',
     },
 
+    // Raw HTTP capture (`?include_raw=true`, Spec 5161; fork-sync hardening).
+    // Operator opt-in, off by default; a request also needs API key auth on
+    // and a valid admin key listed in `apiKeys`
+    // (EVER_JOBS_INCLUDE_RAW_API_KEYS; see `../auth/include-raw-access.ts`).
+    // `maxConcurrent` bounds the capture searches running at once.
+    rawCapture: resolveIncludeRawConfig(process.env),
+
     // Rate Limiting
     rateLimit: {
       enabled: parseBool(process.env.RATE_LIMIT_ENABLED, false),
@@ -59,10 +72,19 @@ export default () => {
       timeframeSec: parseInt(process.env.RATE_LIMIT_TIMEFRAME, 3600),
     },
 
+    // Express `trust proxy` (T-2521): which reverse proxies may set
+    // X-Forwarded-For, so `req.ip` (the rate limit key without a valid API key)
+    // is the real client. `undefined` (unset) = not applied, as before.
+    trustProxy: resolveTrustProxy(process.env),
+
     // Proxy
     proxy: {
       defaults: parseList(process.env.DEFAULT_PROXIES),
       caCertPath: process.env.CA_CERT_PATH || null,
+      // T-2880 — a caller's `caCert` turns off upstream TLS certificate checks
+      // for its whole search, so the REST API drops it unless
+      // EVER_JOBS_ALLOW_CALLER_INSECURE_TLS=true. The CLI's --ca-cert is unaffected.
+      allowCallerInsecureTls: parseBool(process.env.EVER_JOBS_ALLOW_CALLER_INSECURE_TLS, false),
     },
 
     // Search Defaults
@@ -104,7 +126,23 @@ export default () => {
        * Spec 1721: `EVER_JOBS_FANOUT_DEADLINE_MS`, falling back to
        * `EVER_JOBS_SEARCH_DEADLINE_MS`.
        */
-      deadlineMs: resolveFanoutDeadlineMs(process.env),
+      deadlineMs: fanoutDeadlineMs,
+      /**
+       * Server-side ceiling for the per-request `?deadline_ms` override
+       * (Spec 5164; fork-sync hardening). `EVER_JOBS_SEARCH_DEADLINE_MAX_MS`
+       * unset → the fan-out deadline above, so callers can only shorten it;
+       * `0`, negative or non-numeric → logged and treated as unset (fail
+       * closed). A caller value above it (or `0` = none) is capped to it.
+       * `0` here means "no ceiling" and only happens when the fan-out
+       * deadline itself is off. See `search-deadline-config.ts`.
+       */
+      deadlineMaxMs: resolveSearchDeadlineMaxMs(process.env, fanoutDeadlineMs),
+      /**
+       * `EVER_JOBS_SEARCH_DEADLINE_ALLOW_UNBOUNDED=true`: callers may pass
+       * `deadline_ms=0` (no deadline) or any value above `deadlineMaxMs`.
+       * Off by default.
+       */
+      deadlineAllowUnbounded: resolveDeadlineAllowUnbounded(process.env),
       /**
        * Spec 1720 / FR-12 — `EVER_JOBS_MAX_RESULTS_WANTED` (default 1000)
        * clamps `resultsWanted` per source; `EVER_JOBS_MAX_JOBS_PER_SEARCH`
@@ -228,7 +266,8 @@ export default () => {
 
     // GraphQL
     graphql: {
-      enabled: parseBool(process.env.ENABLE_GRAPHQL, true),
+      /** ENABLE_GRAPHQL — AppModule imports GraphQLModule only when this is on (T-2673). */
+      enabled: resolveGraphqlEnabled(process.env),
       playground: parseBool(process.env.GRAPHQL_PLAYGROUND, true),
       path: process.env.GRAPHQL_PATH || 'graphql',
     },

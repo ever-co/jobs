@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import { BadRequestException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException } from '@nestjs/common';
 import {
   ScraperInputDto,
   JobPostDto,
@@ -15,7 +15,8 @@ import {
   SourceDiagnosticDto,
 } from '@ever-jobs/models';
 import { PluginRegistry } from '@ever-jobs/plugin';
-import { normalizeCompanyHost } from '@ever-jobs/common';
+import { getRawCapture, normalizeCompanyHost } from '@ever-jobs/common';
+import type { RawHttpEntry } from '@ever-jobs/models';
 
 // ---------------------------------------------------------------------------
 // Mock ALL source packages before importing JobsService.
@@ -221,6 +222,8 @@ import {
   clampConcurrency,
   DEFAULT_SEARCH_CONCURRENCY,
   MAX_SEARCH_CONCURRENCY,
+  RAW_BODY_WITHHELD_CALLER_URL,
+  toMetadataOnlyRawEntry,
 } from '../jobs.service';
 
 const ATS_SITES = new Set<string>([
@@ -296,6 +299,8 @@ function createService(
     deadlineMs?: number;
     /** Hosts declared by plugins via `companyDomains` (Spec 5086). */
     declaredDomains?: Record<string, Site>;
+    /** `rawCapture.enabled` — the include_raw operator switch; off like production. */
+    rawCaptureEnabled?: boolean;
   } = {},
 ): JobsService {
   const scraperMap = new Map<Site, IScraper>(
@@ -352,6 +357,7 @@ function createService(
       }
       if (key === 'search.concurrency') return overrides.concurrency ?? 64;
       if (key === 'search.deadlineMs') return overrides.deadlineMs ?? 0;
+      if (key === 'rawCapture.enabled') return overrides.rawCaptureEnabled ?? false;
       return def;
     },
   };
@@ -516,6 +522,30 @@ describe('JobsService', () => {
 
       expect(hyl.scrape).toHaveBeenCalled();
       expect(result.length).toBe(1);
+    });
+
+    it('should resolve a domain given without a scheme but with a path (T-2984)', async () => {
+      // Derived (buildcover) and declared (stokespace.com) domains alike: before
+      // T-2984 the path stayed on the host, neither resolved, and the search was a 400.
+      const buildcover = makeScraper([{ title: 'Buildcover job' }]);
+      const stoke = makeScraper([{ title: 'Stoke job' }]);
+      const service = createService(
+        [
+          [Site.BUILDCOVER, buildcover],
+          [Site.STOKE_SPACE, stoke],
+        ],
+        { declaredDomains: { 'stokespace.com': Site.STOKE_SPACE } },
+      );
+
+      const input = new ScraperInputDto({
+        searchTerm: 'engineer',
+        companyDomain: ['buildcover.com/careers', 'www.stokespace.com/careers/'],
+      });
+      const result = await service.searchJobs(input);
+
+      expect(buildcover.scrape).toHaveBeenCalled();
+      expect(stoke.scrape).toHaveBeenCalled();
+      expect(result.map((job) => job.title).sort()).toEqual(['Buildcover job', 'Stoke job']);
     });
 
     it('should resolve a domain declared by a plugin whose token is not derivable (Spec 5086)', async () => {
@@ -690,6 +720,110 @@ describe('JobsService', () => {
       expect(ashby.scrape).toHaveBeenCalled();
       expect((ashby.scrape as jest.Mock).mock.calls[0][0].companySlug).toBe('northwoodspace');
       expect(jobs.length).toBe(1);
+    });
+
+    it('should send the ?for= board of a Greenhouse embed companyUrl as companySlug (T-2983)', async () => {
+      const greenhouse = makeScraper([{ title: 'Greenhouse job' }]);
+      const service = createService([[Site.GREENHOUSE, greenhouse]]);
+
+      const input = new ScraperInputDto({
+        searchTerm: 'engineer',
+        companyUrl: 'https://boards.greenhouse.io/embed/job_board?for=stripe',
+      });
+      await service.searchJobsWithDiagnostics(input);
+
+      expect(greenhouse.scrape).toHaveBeenCalled();
+      expect((greenhouse.scrape as jest.Mock).mock.calls[0][0].companySlug).toBe('stripe');
+    });
+
+    // T-3007 — a companyUrl on an ATS board host that names no board used to
+    // reach the plugin with no `companySlug`, which requests nothing, so the
+    // search succeeded with 0 jobs (reason `empty`), indistinguishable from an
+    // empty board. It is a 400 naming the host, never echoing the URL (a
+    // Greenhouse embed link carries a token).
+    it.each([
+      [
+        'a Greenhouse embed URL without ?for=',
+        { companyUrl: 'https://job-boards.greenhouse.io/embed/job_app?token=s3cr3t' },
+        Site.GREENHOUSE,
+        'job-boards.greenhouse.io',
+      ],
+      [
+        'a Greenhouse embed URL with a blank ?for=',
+        { companyUrl: 'https://boards.greenhouse.io/embed/job_board?for=%20%20&token=s3cr3t' },
+        Site.GREENHOUSE,
+        'boards.greenhouse.io',
+      ],
+      [
+        'a bare Lever board host',
+        { companyUrl: 'https://jobs.lever.co/' },
+        Site.LEVER,
+        'jobs.lever.co',
+      ],
+      [
+        'a Greenhouse embed URL without ?for= with siteType [greenhouse]',
+        { companyUrl: 'https://boards.greenhouse.io/embed/job_board?token=s3cr3t', siteType: [Site.GREENHOUSE] },
+        Site.GREENHOUSE,
+        'boards.greenhouse.io',
+      ],
+    ] as const)(
+      'should answer 400 for %s and request no board (T-3007)',
+      async (_label, fields, site, host) => {
+        const scraper = makeScraper([{ title: 'ATS job' }]);
+        const service = createService([[site, scraper]]);
+
+        const input = new ScraperInputDto({ searchTerm: 'engineer', ...fields } as Partial<ScraperInputDto>);
+        const err = await service.searchJobsWithDiagnostics(input).then(
+          () => undefined,
+          (e: unknown) => e,
+        );
+
+        expect(err).toBeInstanceOf(BadRequestException);
+        const message = (err as Error).message;
+        expect(message).toContain(`\`${host}\``);
+        expect(message).toContain('names no board');
+        expect(message).toContain('companySlug');
+        if (site === Site.GREENHOUSE) expect(message).toContain('?for=<board>');
+        expect(message).not.toContain('s3cr3t');
+        expect(message).not.toContain('token');
+        expect(scraper.scrape).not.toHaveBeenCalled();
+      },
+    );
+
+    it('should still scrape a companyUrl that names no board when companySlug is explicit (T-3007)', async () => {
+      const greenhouse = makeScraper([{ title: 'Greenhouse job' }]);
+      const service = createService([[Site.GREENHOUSE, greenhouse]]);
+
+      const input = new ScraperInputDto({
+        searchTerm: 'engineer',
+        companyUrl: 'https://boards.greenhouse.io/embed/job_board',
+        companySlug: 'stripe',
+      });
+      const { jobs } = await service.searchJobsWithDiagnostics(input);
+
+      expect(greenhouse.scrape).toHaveBeenCalledTimes(1);
+      expect((greenhouse.scrape as jest.Mock).mock.calls[0][0].companySlug).toBe('stripe');
+      expect(jobs.length).toBe(1);
+    });
+
+    it('should not reject a companyUrl that names no board when more than one site is selected (T-3007)', async () => {
+      const greenhouse = makeScraper([{ title: 'Greenhouse job' }]);
+      const ashby = makeScraper([{ title: 'Ashby job' }]);
+      const service = createService([
+        [Site.GREENHOUSE, greenhouse],
+        [Site.ASHBY, ashby],
+      ]);
+
+      const input = new ScraperInputDto({
+        searchTerm: 'engineer',
+        siteType: [Site.GREENHOUSE, Site.ASHBY],
+        companyUrl: 'https://boards.greenhouse.io/embed/job_board',
+      });
+      await service.searchJobsWithDiagnostics(input);
+
+      expect(greenhouse.scrape).toHaveBeenCalledTimes(1);
+      expect(ashby.scrape).toHaveBeenCalledTimes(1);
+      expect((greenhouse.scrape as jest.Mock).mock.calls[0][0].companySlug).toBeUndefined();
     });
 
     it('should not override an explicit companySlug with the companyUrl-derived slug (Spec 5096)', async () => {
@@ -869,6 +1003,57 @@ describe('JobsService', () => {
       );
 
       expect(tracker.started).toBe(8);
+    });
+
+    it('options.deadlineMs overrides the configured deadline (Spec 5164)', async () => {
+      // Config gives a 60ms budget but the single source needs ~150ms: under
+      // the config deadline it would be abandoned mid-flight; the per-call
+      // override lets it finish.
+      const tracker: Tracker = { inFlight: 0, peak: 0, started: 0 };
+      const sites = nSites(1);
+      const service = createService(
+        sites.map((s) => [s, trackingScraper(tracker, 150)] as [Site, IScraper]),
+        { deadlineMs: 60 },
+      );
+
+      const { jobs } = await service.searchJobsWithDiagnostics(
+        new ScraperInputDto({ searchTerm: 'node', siteType: sites }),
+        { deadlineMs: 5_000 },
+      );
+
+      expect(tracker.started).toBe(1);
+      expect(jobs).toHaveLength(1);
+    });
+
+    it('options.deadlineMs=0 disables the deadline for that call (Spec 5164)', async () => {
+      const tracker: Tracker = { inFlight: 0, peak: 0, started: 0 };
+      const sites = nSites(1);
+      const service = createService(
+        sites.map((s) => [s, trackingScraper(tracker, 150)] as [Site, IScraper]),
+        { deadlineMs: 60 },
+      );
+
+      const { jobs } = await service.searchJobsWithDiagnostics(
+        new ScraperInputDto({ searchTerm: 'node', siteType: sites }),
+        { deadlineMs: 0 },
+      );
+
+      expect(jobs).toHaveLength(1);
+    });
+
+    it('options.deadlineMs on a multi-source request → 400 (Spec 5164)', async () => {
+      const tracker: Tracker = { inFlight: 0, peak: 0, started: 0 };
+      const sites = nSites(2);
+      const service = createService(
+        sites.map((s) => [s, trackingScraper(tracker, 1)] as [Site, IScraper]),
+      );
+
+      await expect(
+        service.searchJobsWithDiagnostics(
+          new ScraperInputDto({ searchTerm: 'node', siteType: sites }),
+          { deadlineMs: 5_000 },
+        ),
+      ).rejects.toThrow('deadline_ms requires exactly one source; got 2');
     });
 
     it('a source that never settles cannot pin the handler past the deadline', async () => {
@@ -1359,5 +1544,414 @@ describe('JobsService', () => {
         expect.objectContaining({ status: 'success' }),
       );
     });
+
+    describe('raw HTTP capture — Spec 5161', () => {
+      const rawEntry = (url: string): RawHttpEntry => ({
+        seq: 0,
+        attempt: 0,
+        method: 'GET',
+        url,
+        status: 200,
+        elapsed_ms: 5,
+        body_bytes: 3,
+        truncated: false,
+        body: 'ok',
+      });
+
+      /** A scraper that records through whatever sink is in context. */
+      function capturingScraper(
+        jobs: Partial<JobPostDto>[] = [],
+        urls: string[] = ['https://acme.example.com/jobs'],
+      ): IScraper {
+        return {
+          scrape: jest.fn().mockImplementation(async () => {
+            const sink = getRawCapture();
+            urls.forEach((u, i) => sink?.entries.push({ ...rawEntry(u), seq: i }));
+            return new JobResponseDto(
+              jobs.map(
+                (j) =>
+                  new JobPostDto({
+                    id: j.id ?? 'job-1',
+                    title: j.title ?? 'Engineer',
+                    companyName: 'Acme',
+                    jobUrl: 'https://acme.example.com/j/1',
+                  }),
+              ),
+            );
+          }),
+        };
+      }
+
+      const oneSource = new ScraperInputDto({ siteType: [Site.LINKEDIN] });
+
+      /** The operator has `EVER_JOBS_INCLUDE_RAW_ENABLED=true` (fork-sync hardening). */
+      const createCaptureService = (entries: Parameters<typeof createService>[0]) =>
+        createService(entries, { rawCaptureEnabled: true });
+
+      it('400s when the request resolves to zero sources', async () => {
+        const service = createCaptureService([[Site.LINKEDIN, capturingScraper()]]);
+        // A domain that resolves to nothing leaves selectedScrapers empty.
+        await expect(
+          service.searchJobsWithDiagnostics(
+            new ScraperInputDto({ companyDomain: ['nope.invalid'] }),
+            { captureRaw: true },
+          ),
+        ).rejects.toThrow(BadRequestException);
+      });
+
+      it('400s when the request resolves to more than one source', async () => {
+        const service = createCaptureService([
+          [Site.LINKEDIN, capturingScraper()],
+          [Site.INDEED, capturingScraper()],
+        ]);
+        await expect(
+          service.searchJobsWithDiagnostics(
+            new ScraperInputDto({ siteType: [Site.LINKEDIN, Site.INDEED] }),
+            { captureRaw: true },
+          ),
+        ).rejects.toThrow('include_raw requires exactly one source; got 2');
+      });
+
+      it('returns captured entries under the source site key', async () => {
+        const service = createCaptureService([[Site.LINKEDIN, capturingScraper([{ title: 'X' }])]]);
+        const result = await service.searchJobsWithDiagnostics(oneSource, {
+          captureRaw: true,
+        });
+        expect(result.rawBySource[Site.LINKEDIN]).toHaveLength(1);
+        expect(result.rawBySource[Site.LINKEDIN][0].url).toBe(
+          'https://acme.example.com/jobs',
+        );
+      });
+
+      it('returns an empty rawBySource when captureRaw is not set', async () => {
+        const service = createCaptureService([[Site.LINKEDIN, capturingScraper()]]);
+        const result = await service.searchJobsWithDiagnostics(oneSource);
+        expect(result.rawBySource).toEqual({});
+      });
+
+      it('surfaces captured entries even when the scrape throws', async () => {
+        const failing: IScraper = {
+          scrape: jest.fn().mockImplementation(async () => {
+            getRawCapture()?.entries.push(rawEntry('https://acme.example.com/jobs'));
+            throw new Error('boom');
+          }),
+        };
+        const service = createCaptureService([[Site.LINKEDIN, failing]]);
+        const result = await service.searchJobsWithDiagnostics(oneSource, {
+          captureRaw: true,
+        });
+        expect(result.rawBySource[Site.LINKEDIN]).toHaveLength(1);
+        expect(result.perSource[0].site).toBe(Site.LINKEDIN);
+      });
+
+      it('lands a delegated ATS scrape under the company source key', async () => {
+        // A thin company plugin calls registry.getScraper(Site.ASHBY).scrape()
+        // inside its own scrape; the capture context must follow the delegate.
+        const ashby: IScraper = {
+          scrape: jest.fn().mockImplementation(async () => {
+            getRawCapture()?.entries.push(rawEntry('https://api.ashbyhq.com/jobs'));
+            return new JobResponseDto([]);
+          }),
+        };
+        let registryRef: { getScraper: (s: Site) => IScraper | undefined };
+        const company: IScraper = {
+          scrape: jest.fn().mockImplementation(async (input: ScraperInputDto) => {
+            const inner = registryRef.getScraper(Site.ASHBY);
+            return inner!.scrape(input);
+          }),
+        };
+        const service = createCaptureService([
+          [Site.AMAZON, company],
+          [Site.ASHBY, ashby, true],
+        ]);
+        registryRef = (service as unknown as { registry: typeof registryRef }).registry;
+
+        const result = await service.searchJobsWithDiagnostics(
+          new ScraperInputDto({ siteType: [Site.AMAZON] }),
+          { captureRaw: true },
+        );
+        expect(Object.keys(result.rawBySource)).toEqual([Site.AMAZON]);
+        expect(result.rawBySource[Site.AMAZON][0].url).toContain('ashbyhq');
+      });
+
+      it('gives diagnostic-only selectors no key in rawBySource', async () => {
+        const service = createCaptureService([[Site.LINKEDIN, capturingScraper()]]);
+        const result = await service.searchJobsWithDiagnostics(
+          new ScraperInputDto({
+            siteType: [Site.LINKEDIN],
+            companyDomain: ['nope.invalid'],
+          }),
+          { captureRaw: true },
+        );
+        expect(Object.keys(result.rawBySource)).toEqual([Site.LINKEDIN]);
+      });
+
+      it('is refused with 403 while the operator switch is off (fork-sync hardening)', async () => {
+        const scraper = capturingScraper();
+        const service = createService([[Site.LINKEDIN, scraper]]);
+        await expect(
+          service.searchJobsWithDiagnostics(oneSource, { captureRaw: true }),
+        ).rejects.toBeInstanceOf(ForbiddenException);
+        expect(scraper.scrape).not.toHaveBeenCalled();
+      });
+
+      describe('caller-chosen fetch target (fork-sync hardening)', () => {
+        // An obvious fake standing in for content only the server could read.
+        const SECRET = 'FAKE_SECRET_123456';
+
+        /** One capture entry carrying both bodies and every metadata field. */
+        function fullEntryScraper(): IScraper {
+          return {
+            scrape: jest.fn().mockImplementation(async () => {
+              getRawCapture()?.entries.push({
+                seq: 0,
+                attempt: 1,
+                method: 'POST',
+                url: 'https://target.example.test/page',
+                final_url: 'https://target.example.test/page/final',
+                status: 500,
+                error: 'Request failed with status code 500',
+                elapsed_ms: 42,
+                content_type: 'text/html',
+                request_body: { query: SECRET },
+                body: `<html>${SECRET}</html>`,
+                body_bytes: 1234,
+                truncated: false,
+              });
+              return new JobResponseDto([]);
+            }),
+          };
+        }
+
+        const search = (fields: Partial<ScraperInputDto>) =>
+          createCaptureService([[Site.LINKEDIN, fullEntryScraper()]]).searchJobsWithDiagnostics(
+            new ScraperInputDto({ siteType: [Site.LINKEDIN], ...fields }),
+            { captureRaw: true },
+          );
+
+        it('keeps only metadata when the request carries a companyUrl', async () => {
+          const result = await search({ companyUrl: 'https://target.example.test/page' });
+
+          expect(result.rawBySource[Site.LINKEDIN]).toEqual([
+            {
+              seq: 0,
+              attempt: 1,
+              method: 'POST',
+              url: 'https://target.example.test/page',
+              final_url: 'https://target.example.test/page/final',
+              status: 500,
+              error: 'Request failed with status code 500',
+              elapsed_ms: 42,
+              content_type: 'text/html',
+              body_bytes: 1234,
+              truncated: false,
+              body_withheld: RAW_BODY_WITHHELD_CALLER_URL,
+            },
+          ]);
+          expect(JSON.stringify(result.rawBySource)).not.toContain(SECRET);
+        });
+
+        it.each([
+          ['a dotted host', 'target.example.test'],
+          ['a host with a path', 'target.example.test/x?'],
+          ['userinfo', 'tenant@target.example.test'],
+          ['a fragment', 'target#'],
+        ])('keeps only metadata for a companySlug with %s', async (_label, companySlug) => {
+          const result = await search({ companySlug });
+          const [entry] = result.rawBySource[Site.LINKEDIN];
+          expect(entry).not.toHaveProperty('body');
+          expect(entry).not.toHaveProperty('request_body');
+          expect(entry).toMatchObject({ status: 500, body_bytes: 1234 });
+          expect(JSON.stringify(result.rawBySource)).not.toContain(SECRET);
+        });
+
+        it.each([
+          ['no caller target', {}],
+          ['a plain tenant slug', { companySlug: 'acme-corp' }],
+          ['a Workday compound slug', { companySlug: 'acme:5:External' }],
+          ['a blank companyUrl', { companyUrl: '   ' }],
+        ])('keeps bodies with %s', async (_label, fields) => {
+          const result = await search(fields as Partial<ScraperInputDto>);
+          const [entry] = result.rawBySource[Site.LINKEDIN];
+          expect(entry.body).toBe(`<html>${SECRET}</html>`);
+          expect(entry.request_body).toEqual({ query: SECRET });
+          expect(entry).not.toHaveProperty('body_withheld');
+        });
+      });
+
+      describe('credential scrub (fork-sync hardening, finding 5)', () => {
+        // Obvious fakes standing in for the operator's third-party credentials.
+        const FAKE_ENV = {
+          JOOBLE_API_KEY: 'FAKE-JOOBLE-KEY-0000-1111',
+          ADZUNA_APP_ID: 'FAKEID01',
+          ADZUNA_APP_KEY: 'FAKE_ADZUNA_KEY_123456',
+          PERSONIO_CLIENT_ID: 'FAKE_PERSONIO_CLIENT_ID',
+          PERSONIO_CLIENT_SECRET: 'FAKE_PERSONIO_SECRET_123456',
+        };
+        const ISSUED_TOKEN = 'FAKE_ISSUED_TOKEN_424242';
+        const CALLER_KEY = 'FAKE_CALLER_SUPPLIED_KEY_5555';
+        const saved: Record<string, string | undefined> = {};
+
+        beforeAll(() => {
+          for (const [name, value] of Object.entries(FAKE_ENV)) {
+            saved[name] = process.env[name];
+            process.env[name] = value;
+          }
+        });
+        afterAll(() => {
+          for (const name of Object.keys(FAKE_ENV)) {
+            if (saved[name] === undefined) delete process.env[name];
+            else process.env[name] = saved[name];
+          }
+        });
+
+        /** What the Jooble, Adzuna and Personio plugins put in a capture. */
+        function keyedSourceScraper(): IScraper {
+          return {
+            scrape: jest.fn().mockImplementation(async () => {
+              const sink = getRawCapture();
+              sink?.entries.push(
+                {
+                  seq: 0, attempt: 0, method: 'POST',
+                  url: `https://jooble.org/api/${FAKE_ENV.JOOBLE_API_KEY}`,
+                  status: 200, elapsed_ms: 3, body_bytes: 2, truncated: false, body: { jobs: [] },
+                },
+                {
+                  seq: 1, attempt: 0, method: 'GET',
+                  url: 'https://api.adzuna.com/v1/api/jobs/gb/search/1',
+                  final_url:
+                    'https://api.adzuna.com/v1/api/jobs/gb/search/1' +
+                    `?app_id=${FAKE_ENV.ADZUNA_APP_ID}&app_key=${FAKE_ENV.ADZUNA_APP_KEY}&what=x`,
+                  status: 401, elapsed_ms: 3, body_bytes: 2, truncated: false,
+                  error: `GET https://api.adzuna.com/v1/x?app_key=${FAKE_ENV.ADZUNA_APP_KEY} failed`,
+                },
+                {
+                  seq: 2, attempt: 0, method: 'POST',
+                  url: 'https://api.personio.de/v1/auth',
+                  status: 200, elapsed_ms: 3, body_bytes: 2, truncated: false,
+                  request_body: {
+                    client_id: FAKE_ENV.PERSONIO_CLIENT_ID,
+                    client_secret: FAKE_ENV.PERSONIO_CLIENT_SECRET,
+                  },
+                  body: { success: true, data: { token: ISSUED_TOKEN } },
+                },
+                {
+                  seq: 3, attempt: 0, method: 'GET',
+                  url: `https://partner.example.test/feed?apikey=${CALLER_KEY}`,
+                  status: 200, elapsed_ms: 3, body_bytes: 2, truncated: false,
+                  body: `<echo>${CALLER_KEY}</echo>`,
+                },
+              );
+              return new JobResponseDto([]);
+            }),
+          };
+        }
+
+        const leaked = (raw: unknown): string[] => {
+          const serialized = JSON.stringify(raw);
+          return [...Object.values(FAKE_ENV), ISSUED_TOKEN, CALLER_KEY].filter((value) =>
+            serialized.includes(value),
+          );
+        };
+
+        it('returns full entries with no server or caller credential in any field', async () => {
+          const result = await createCaptureService([
+            [Site.LINKEDIN, keyedSourceScraper()],
+          ]).searchJobsWithDiagnostics(
+            new ScraperInputDto({
+              siteType: [Site.LINKEDIN],
+              auth: { jooble: { apiKey: CALLER_KEY } } as never,
+            }),
+            { captureRaw: true },
+          );
+          const entries = result.rawBySource[Site.LINKEDIN];
+          expect(entries).toHaveLength(4);
+          expect(leaked(result.rawBySource)).toEqual([]);
+          expect(entries[0].url).toBe('https://jooble.org/api/REDACTED');
+          expect(entries[1].final_url).toContain('app_id=REDACTED&app_key=REDACTED&what=x');
+          expect(entries[2].request_body).toEqual({
+            client_id: 'REDACTED',
+            client_secret: 'REDACTED',
+          });
+          expect(entries[2].body).toEqual({ success: true, data: { token: 'REDACTED' } });
+          // Structure and non-credential fields survive.
+          expect(entries[0].body).toEqual({ jobs: [] });
+          expect(entries.map((e) => e.status)).toEqual([200, 401, 200, 200]);
+        });
+
+        it('scrubs url, final_url and error on the metadata-only form too', async () => {
+          const result = await createCaptureService([
+            [Site.LINKEDIN, keyedSourceScraper()],
+          ]).searchJobsWithDiagnostics(
+            new ScraperInputDto({
+              siteType: [Site.LINKEDIN],
+              companyUrl: 'https://target.example.test/page',
+            }),
+            { captureRaw: true },
+          );
+          const entries = result.rawBySource[Site.LINKEDIN];
+          expect(entries.every((e) => (e as { body_withheld?: string }).body_withheld)).toBe(true);
+          expect(leaked(result.rawBySource)).toEqual([]);
+          expect(entries[0].url).toBe('https://jooble.org/api/REDACTED');
+          expect(entries[1].final_url).not.toContain(FAKE_ENV.ADZUNA_APP_KEY);
+          expect(entries[1].error).not.toContain(FAKE_ENV.ADZUNA_APP_KEY);
+        });
+      });
+    });
+  });
+});
+
+describe('toMetadataOnlyRawEntry (Spec 5161, fork-sync hardening)', () => {
+  const base: RawHttpEntry = {
+    seq: 3,
+    attempt: 0,
+    method: 'GET',
+    url: 'https://target.example.test/a',
+    status: 200,
+    elapsed_ms: 7,
+    body_bytes: 10,
+    truncated: true,
+    body: 'FAKE_SECRET_123456',
+    request_body: { q: 'FAKE_SECRET_123456' },
+  };
+
+  it('is an allow-list: a field it does not know is dropped too', () => {
+    const extended = { ...base, response_headers: { 'set-cookie': 'FAKE_SECRET_123456' } };
+    const meta = toMetadataOnlyRawEntry(extended as RawHttpEntry);
+    expect(JSON.stringify(meta)).not.toContain('FAKE_SECRET_123456');
+    expect(meta).toEqual({
+      seq: 3,
+      attempt: 0,
+      method: 'GET',
+      url: 'https://target.example.test/a',
+      status: 200,
+      elapsed_ms: 7,
+      body_bytes: 10,
+      truncated: true,
+      body_withheld: RAW_BODY_WITHHELD_CALLER_URL,
+    });
+  });
+
+  it('caps the error text', () => {
+    const meta = toMetadataOnlyRawEntry({ ...base, error: 'x'.repeat(5_000) });
+    expect(meta.error).toHaveLength(300);
+  });
+
+  it('keeps the capture layer bodies_withheld reason next to body_withheld (round 3)', () => {
+    const meta = toMetadataOnlyRawEntry({
+      ...base,
+      method: 'POST',
+      url: 'https://api.personio.de/v1/auth',
+      bodies_withheld: 'auth_endpoint',
+    });
+    expect(meta).toMatchObject({ bodies_withheld: 'auth_endpoint', body_withheld: RAW_BODY_WITHHELD_CALLER_URL });
+    expect(meta).not.toHaveProperty('body');
+    expect(meta).not.toHaveProperty('request_body');
+  });
+
+  it('leaves the input entry untouched', () => {
+    const entry = { ...base };
+    toMetadataOnlyRawEntry(entry);
+    expect(entry.body).toBe('FAKE_SECRET_123456');
   });
 });

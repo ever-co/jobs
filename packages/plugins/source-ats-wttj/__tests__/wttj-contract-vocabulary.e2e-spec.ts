@@ -15,7 +15,7 @@ import { createHttpClient } from '@ever-jobs/common';
 import { getJobTypeFromString } from '@ever-jobs/models';
 import { WTTJ_HEADERS, wttjAlgoliaQueryUrl } from '../src/wttj.constants';
 
-const HONEST_USER_AGENT = 'Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-jobs/ever-jobs)';
+const HONEST_USER_AGENT = 'Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-co/jobs)';
 
 /** French index; its facet keys are the board's contract vocabulary. */
 const FRENCH_INDEX = 'wttj_jobs_production_fr';

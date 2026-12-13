@@ -48,7 +48,7 @@ export const JOBSBYLEVEL_DISALLOWED_PATH_PREFIXES: readonly string[] = [
 
 /** Honest, identifiable UA. The probe got a 200 on every path with it. */
 export const JOBSBYLEVEL_USER_AGENT =
-  'Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-jobs/ever-jobs)';
+  'Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-co/jobs)';
 
 export const JOBSBYLEVEL_MCP_HEADERS: Record<string, string> = {
   Accept: 'application/json, text/event-stream',

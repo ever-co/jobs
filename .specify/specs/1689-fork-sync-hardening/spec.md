@@ -7,7 +7,7 @@
 | Status         | Implemented                                           |
 | Owner          | agent                                                 |
 | Created        | 2026-09-24                                            |
-| Last updated   | 2026-09-25                                            |
+| Last updated   | 2026-12-01                                            |
 | Supersedes     | —                                                     |
 | Related specs  | 1687, 1688, 5118, 5124, 5125, 5134, 5137              |
 
@@ -212,7 +212,9 @@ One commit, `a243b1b9`, on top of `11c61771` — 125 files, +10,032 / −481:
 - **Pre-existing failures unrelated to the fork:** `store-sqlite-drizzle` / `store-postgres-prisma`
   are still not in CI (native SQLite build, Prisma client, containers); the `apps/cli` e2e
   `UnknownDependenciesException` is identical on `origin/develop`; MCP `get_job_details` calls a
-  `GET /api/jobs/details` route that does not exist.
+  `GET /api/jobs/details` route that does not exist. *(Fixed 2026-11-17, T-2586: `get_job_details`
+  now answers from the last 1000 jobs this MCP process's searches returned and makes no API
+  request; see `docs/log.md`.)*
 - **Minor residuals on pinned inputs:** `soundryx` still fetches every detail page one after
   another with no cap; `getmaxspace`'s `indeedJobId` regex is quadratic at worst on input from its
   own pinned site.
@@ -539,6 +541,18 @@ differs from `574bd922` for migrated plugins, so no setting reproduces develop's
 Timing assertions take the best of 3 runs so a GC pause or CFS throttle on a cgroup-limited
 runner does not fail the blocking job; an exponential or quadratic regression still misses its
 budget by orders of magnitude.
+
+*Amended 2026-12-01 (T-3019):* a fixed budget still failed on a loaded pod: the `argospace`
+40 K-character test took 1,402 ms against 1,000 ms in a PR that does not touch Argo Space. The
+timing tests of the seven company plugins (`argospace`, `4earth_tech`, `labs_actor`, `soundryx`,
+`tau-robotics`, `thinkorbital`, `zennoastronautics`) now check growth instead, with the test-only
+helper `packages/plugin/__tests__/linear-growth.ts` (`expectLinearGrowth`): the best of 3 timings
+at n and 4n, failing when t(4n) / max(t(n), 1 ms) reaches 8 (linear code grows about 4×,
+quadratic about 16×), timed on the thread's CPU time where it is precise (Linux, macOS; wall time
+on Windows), and measured up to 3 times before failing. `argospace` keeps a red control: the
+former `/\([^)]*\)/g` fails the same check. The pathological inputs (64 backslashes, 40 items or
+pairs) stay as correctness checks. The `packages/common` and `source-ats-*` timing tests still
+use budgets.
 
 ### 6.2 Red controls
 

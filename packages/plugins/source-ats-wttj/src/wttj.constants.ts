@@ -157,7 +157,7 @@ export const WTTJ_DEFAULT_TIMEOUT_SECONDS = 15;
  * answered it normally on 2026-09-24, so it is the default.
  */
 export const WTTJ_HONEST_USER_AGENT =
-  'Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-jobs/ever-jobs)';
+  'Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-co/jobs)';
 
 /**
  * The user agent this plugin sent before Spec 1705. Kept only so the earlier behaviour

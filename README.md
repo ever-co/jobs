@@ -13,7 +13,7 @@
 
 **Ever® Jobs™** searches job postings from **160+ sources** concurrently and returns aggregated, normalized results through a single REST API, **GraphQL API**, **CLI**, or **MCP server** for AI assistants. Sources span search-based job boards, ATS (Applicant Tracking System) boards, and company-specific career APIs. Each source is an independent, reusable NestJS package — making it easy to add new sources, consume individual packages in other projects, or deploy the full API.
 
-It is also used by our other platform, **Ever® Hust™ — The Anti-Hustle Career OS**: an open, agentic job-search platform that finds and evaluates opportunities, tailors your applications, and then tracks every application from the initial search all the way to a signed offer, see: <https://github.com/ever-hust/ever-hust> (AGPL v3)
+It is also used by our other platform, **Ever® Hust™ — The Anti-Hustle Career OS**: an open, agentic job-search platform that finds and evaluates opportunities, tailors your applications, and then tracks every application from the initial search all the way to a signed offer, see: <https://github.com/ever-co/hust> (AGPL v3)
 
 ### Search-Based Job Boards (109)
 
@@ -230,7 +230,7 @@ Direct integrations with major tech companies' career APIs.
 If your server logs show requests with a User-Agent like
 
 ```text
-Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-jobs/ever-jobs)
+Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-co/jobs)
 ```
 
 they come from an installation of Ever Jobs, this open-source job aggregator.
@@ -258,7 +258,7 @@ they come from an installation of Ever Jobs, this open-source job aggregator.
   an hour at a time, in each process that received it). Then tell us, or the
   installation's contact, what pace you need.
 - **How to reach the project.** Open an issue at
-  <https://github.com/ever-jobs/ever-jobs/issues>: name the host, the time window, and
+  <https://github.com/ever-co/jobs/issues>: name the host, the time window, and
   the User-Agent and `From:` header you saw, and say what you would like us to change.
 - **A policy for your site, in every installation.** We can ship a site-owner policy
   for your hosts, as we did for Softy (one shared server for all its clients): one
@@ -285,7 +285,7 @@ they come from an installation of Ever Jobs, this open-source job aggregator.
 ### Installation
 
 ```bash
-cd ever-jobs
+cd jobs
 npm install
 cp .env.example .env   # configure environment variables
 ```
@@ -427,6 +427,7 @@ All settings are configurable via environment variables. Copy `.env.example` to 
 | `RATE_LIMIT_ENABLED`   | `false`     | Enable request throttling      |
 | `RATE_LIMIT_REQUESTS`  | `100`       | Max requests per window        |
 | `RATE_LIMIT_TIMEFRAME` | `3600`      | Window size in seconds         |
+| `TRUST_PROXY`          | (unset)     | Reverse proxies whose `X-Forwarded-For` sets the client IP: a hop count (`1`), or comma-separated addresses / CIDRs / `loopback`, `linklocal`, `uniquelocal`. Unset: the header is ignored, so behind a proxy every caller without a valid API key shares the proxy's rate limit bucket. **`true` lets any client spoof `X-Forwarded-For`** and so its rate limit bucket. A hop count does the same for a client that reaches the API port directly, so prefer the proxy's addresses; use a hop count only when the port is reachable only through the proxy. An invalid address stops the API at startup. Requests with a valid API key (auth on) are limited per key whatever their IP |
 | `ENABLE_CACHE`         | `false`     | Enable response caching        |
 | `CACHE_EXPIRY`         | `3600`      | Cache TTL in seconds           |
 | `CORS_ORIGINS`         | `*`         | Allowed CORS origins           |
@@ -843,6 +844,9 @@ paginated JSON, NDJSON (inside each `job` line's `data`), CSV (`careerLevel.leve
 ### `POST /api/jobs/analyze`
 
 Search and analyze jobs — returns summary statistics, company intelligence, and per-site comparison.
+It takes the same body as `/search`. The exclusion filters (`excludeTitleTerms`, `excludeKeywords`,
+`excludePresets`) and `careerLevels` remove the same jobs from the analysis as they remove from a
+`/search` result; a `careerLevels` filter that cannot be applied is a 503, as on `/search`.
 
 ```bash
 curl -X POST http://localhost:3001/api/jobs/analyze \
@@ -885,7 +889,7 @@ All parameters are optional. When `siteType` is omitted, search + company scrape
 | `rateDelayMax`             | `number`   | —          | Maximum delay between requests in seconds. Maps to `crawl.jitterMs` = (max − min) × 1000 |
 | `requestTimeout`           | `number`   | `60`       | Request timeout in seconds. Gated by the source's effective caller-override mode (Spec 1714): under `stricter` (Softy's lock, or the operator's global setting) a value below 60 is replaced by 60; under `none` it is ignored |
 | `proxies`                  | `string[]` | —          | Proxy URLs (`host:port` or `user:pass@host:port`). Which one a request uses follows `crawl.proxyRotation` (default: one stable proxy per host); the operator may refuse caller proxies (`EVER_JOBS_CRAWL_CALLER_PROXIES=none`), and a site owner's lock refuses them for its hosts (Softy: the installation's own proxies still apply) |
-| `caCert`                   | `string`   | —          | Path to CA certificate for proxies                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `caCert`                   | `string`   | —          | Path to CA certificate for proxies. Any value turns off upstream TLS certificate checks for the search, so the REST API ignores it (and logs a warning) unless the operator sets `EVER_JOBS_ALLOW_CALLER_INSECURE_TLS=true` (T-2880). The CLI `--ca-cert` flag is not affected |
 | `userAgent`                | `string`   | —          | Custom User-Agent string. Maps to `crawl.userAgent`, and to `crawl.userAgentMode: "strict"` unless that is set, so this UA is what goes out |
 | `clientIp`                 | `string`   | —          | Client IP address for sources that require it (e.g. CareerJet). Also useful for proxy rotation strategies                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | `careerLevels`             | `string[]` | —          | Keep only jobs whose server-computed `careerLevel.level` is in the list: `internship`, `new_grad`, `entry`, `mid`, `senior`, `staff`, `principal`, `manager`, `director`, `executive`, `unknown`. Unknown values → 400. See [Career level](#career-level) |
@@ -1105,7 +1109,7 @@ After searching, the orchestrator applies post-processing:
 
 A custom `HttpClient` wraps Axios. Every request is governed by a **crawl policy** ([Spec 1690](.specify/specs/1690-crawl-policy/spec.md), operator guide [`docs/CRAWL_POLICY.md`](docs/CRAWL_POLICY.md)) resolved per request from a preset, environment variables, builtin limits for bulk ATS APIs, the plugin's manifest, operator per-site/per-host policies, and the search request's `crawl` object:
 
-- **Honest identity** — By default a User-Agent that names the project and links to it (`Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-jobs/ever-jobs)`), optionally with your contact (`EVER_JOBS_CRAWL_CONTACT`) and a `From:` header. Plugins send their own UA only when their API requires it and they say why (USAJobs, HeadHunter). The pre-1690 browser UA is `EVER_JOBS_CRAWL_USER_AGENT=browser`.
+- **Honest identity** — By default a User-Agent that names the project and links to it (`Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-co/jobs)`), optionally with your contact (`EVER_JOBS_CRAWL_CONTACT`) and a `From:` header. Plugins send their own UA only when their API requires it and they say why (USAJobs, HeadHunter). The pre-1690 browser UA is `EVER_JOBS_CRAWL_USER_AGENT=browser`.
 - **Per-host pacing** — A process-wide limiter caps requests in flight and spaces request starts per host (or registrable domain, or site): 4 in flight and 100 ms by default, higher builtin limits for the Greenhouse, Lever, Ashby and SmartRecruiters APIs, adaptive slow-down after 429/503. `rateDelayMin`/`rateDelayMax` are enforced through it. Optional idle gap after each answer (`minGapMs`), whole-host cool-down after a server error (`serverErrorCooldownMs`), and `EVER_JOBS_CRAWL_FLEET_SIZE` to keep several replicas within one policy (Spec 1714).
 - **Site-owner policies** — A host's own pace applies to every request to it, whichever plugin makes it (liveness probes and redirect hops included): `*.softy.pro` runs one request at a time across the domain, 1 s apart plus 0.5 s idle, and is locked so an API caller can only make it more polite; the operator can still override it per site or host ([Spec 1714](.specify/specs/1714-crawl-caller-lock-and-host-policies/spec.md), [For website operators](#for-website-operators)).
 - **Proxy rotation modes** — HTTP/HTTPS/SOCKS5 proxies with `per-host` (default: one stable proxy per site), `per-scrape`, `per-request` (round-robin, the pre-1690 behaviour) or `off`.
@@ -1205,7 +1209,7 @@ Remote job board with free JSON API (`remotive.com/api/remote-jobs`). Supports c
 
 ### Jobicy
 
-Remote job board with free JSON API (`jobicy.com/api/v2/remote-jobs`). Provides annual salary data and supports region/industry/tag filtering. Returns up to 50 jobs per request. No authentication required.
+Remote job board with free JSON API (`jobicy.com/api/v2/remote-jobs`). Provides annual salary data and supports region/industry/tag filtering. Returns up to 50 jobs per request. No authentication required. Jobicy filters by region or country only: `location` is sent when it (or its last comma-separated part) names one of Jobicy's regions or countries (`Germany`, `Berlin, Germany`, `United States`, `EMEA`, `Worldwide`); a city alone (`New York`) or `Remote` searches without a location filter.
 
 ### Himalayas
 
@@ -1508,14 +1512,14 @@ All other brand and product names are trademarks, registered trademarks, or serv
 
 ## 💪 Thanks to our Contributors
 
-See our contributors list in [CONTRIBUTORS.md](https://github.com/ever-jobs/ever-jobs/blob/develop/.github/CONTRIBUTORS.md).
-You can also view a full list of our [contributors tracked by GitHub](https://github.com/ever-jobs/ever-jobs/graphs/contributors).
+See our contributors list in [CONTRIBUTORS.md](https://github.com/ever-co/jobs/blob/develop/.github/CONTRIBUTORS.md).
+You can also view a full list of our [contributors tracked by GitHub](https://github.com/ever-co/jobs/graphs/contributors).
 
-<img src="https://contributors-img.web.app/image?repo=ever-jobs/ever-jobs" />
+<img src="https://contributors-img.web.app/image?repo=ever-co/jobs" />
 
 ## ⭐ Star History
 
-[![Star History Chart](https://api.star-history.com/svg?repos=ever-jobs/ever-jobs&type=Date)](https://star-history.com/#ever-jobs/ever-jobs&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=ever-co/jobs&type=Date)](https://star-history.com/#ever-co/jobs&Date)
 
 ## Credits
 
@@ -1529,5 +1533,5 @@ You can also view a full list of our [contributors tracked by GitHub](https://gi
 
 ## 🔥 P.S
 
-- If you are running any business or doing freelance, check our new project [Ever Gauzy](https://github.com/ever-co/ever-gauzy) - Open Business Management Platform (ERP/CRM/HRM)
+- If you are running any business or doing freelance, check our new project [Ever Gauzy](https://github.com/ever-co/gauzy) - Open Business Management Platform (ERP/CRM/HRM)
 - [We are Hiring: remote TypeScript / NodeJS / NestJS / Angular & React developers](https://github.com/ever-co/jobs#available-positions)

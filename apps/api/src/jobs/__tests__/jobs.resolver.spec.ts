@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import { Country, JobPostDto, Site } from '@ever-jobs/models';
+import { Country, DescriptionFormat, JobPostDto, Site } from '@ever-jobs/models';
 import { JobsResolver } from '../jobs.resolver';
 import { SearchJobsInput, resolveSearchCountry } from '../gql-types';
 
@@ -304,6 +304,40 @@ describe('JobsResolver', () => {
       expect(warn).toHaveBeenCalledWith(expect.stringContaining('"Atlantis"'));
     });
 
+    it("maps the documented descriptionFormat 'text' to 'plain' for the service (T-2523)", async () => {
+      const { resolver, jobsService } = createResolver({ jobs: [makeJob()] });
+
+      await resolver.searchJobs(makeInput({ descriptionFormat: 'text' }));
+
+      expect(jobsService.searchJobsWithDiagnostics).toHaveBeenCalledWith(
+        expect.objectContaining({ descriptionFormat: DescriptionFormat.PLAIN }),
+      );
+    });
+
+    it("keys 'text' and 'plain' to the same cache entry (T-2523)", async () => {
+      const asText = createResolver({ jobs: [makeJob()] });
+      await asText.resolver.searchJobs(makeInput({ descriptionFormat: 'text' }));
+      const asPlain = createResolver({ jobs: [makeJob()] });
+      await asPlain.resolver.searchJobs(makeInput({ descriptionFormat: 'plain' }));
+
+      const textKey = asText.cacheService.get.mock.calls[0][0];
+      expect(textKey.descriptionFormat).toBe(DescriptionFormat.PLAIN);
+      expect(textKey).toEqual(asPlain.cacheService.get.mock.calls[0][0]);
+    });
+
+    it.each([DescriptionFormat.MARKDOWN, DescriptionFormat.HTML, DescriptionFormat.PLAIN])(
+      'passes descriptionFormat %j through unchanged (T-2523)',
+      async (format) => {
+        const { resolver, jobsService } = createResolver({ jobs: [makeJob()] });
+
+        await resolver.searchJobs(makeInput({ descriptionFormat: format }));
+
+        expect(jobsService.searchJobsWithDiagnostics).toHaveBeenCalledWith(
+          expect.objectContaining({ descriptionFormat: format }),
+        );
+      },
+    );
+
     it('defaults resultsWanted to 20 and descriptionFormat to markdown', async () => {
       const jobs = [makeJob()];
       const { resolver, jobsService } = createResolver({ jobs });
@@ -316,6 +350,52 @@ describe('JobsResolver', () => {
           descriptionFormat: 'markdown',
         }),
       );
+    });
+  });
+
+  // T-2882 — JobPostDto carries the logo as `companyLogo`; the schema's `logoUrl` was
+  // never filled, so a client selecting `jobs { logoUrl }` always got null.
+  describe('searchJobs — logoUrl from companyLogo (T-2882)', () => {
+    const LOGO = 'https://cdn.test/logo.png';
+
+    it("fills logoUrl from the job's companyLogo", async () => {
+      const { resolver } = createResolver({ jobs: [makeJob({ companyLogo: LOGO })] });
+
+      const result = await resolver.searchJobs(makeInput());
+
+      expect(result.jobs[0]!.logoUrl).toBe(LOGO);
+      expect(result.jobs[0]!.companyLogo).toBe(LOGO);
+    });
+
+    it('gives logoUrl null when the job has no companyLogo', async () => {
+      const jobs = [makeJob(), makeJob({ id: 'test-2', companyLogo: null })];
+      const { resolver } = createResolver({ jobs });
+
+      const result = await resolver.searchJobs(makeInput());
+
+      expect(result.jobs.map((job) => job.logoUrl)).toEqual([null, null]);
+    });
+
+    it('fills logoUrl on a cache hit without changing the cached jobs', async () => {
+      const cachedJobs = [makeJob({ companyLogo: LOGO })];
+      const { resolver } = createResolver({ cachedValue: cachedJobs });
+
+      const result = await resolver.searchJobs(makeInput());
+
+      expect(result.cached).toBe(true);
+      expect(result.jobs[0]!.logoUrl).toBe(LOGO);
+      expect(cachedJobs[0]).not.toHaveProperty('logoUrl');
+    });
+
+    it('caches the raw jobs without logoUrl on a miss', async () => {
+      const jobs = [makeJob({ companyLogo: LOGO })];
+      const { resolver, cacheService } = createResolver({ jobs });
+
+      await resolver.searchJobs(makeInput());
+
+      expect(cacheService.set).toHaveBeenCalledWith(expect.any(Object), jobs);
+      expect(jobs[0]).not.toHaveProperty('logoUrl');
+      expect(jobs[0]!.companyLogo).toBe(LOGO);
     });
   });
 

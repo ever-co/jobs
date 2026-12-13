@@ -203,7 +203,7 @@ export const SOLIDJOBS_CONTRACT_FORMS: ReadonlySet<string> = new Set(['B2B', 'UZ
  * (live, 2026-09-24). A caller's `userAgent` input still takes precedence.
  */
 export const SOLIDJOBS_USER_AGENT =
-  'Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-jobs/ever-jobs)';
+  'Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-co/jobs)';
 
 /**
  * Request headers. The User-Agent is not pinned here any more: it goes

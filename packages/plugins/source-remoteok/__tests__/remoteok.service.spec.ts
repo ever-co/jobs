@@ -580,7 +580,7 @@ describe('RemoteOkService (Spec 1707)', () => {
       await scrape();
 
       expect(mockGet.mock.calls[0][1].headers['User-Agent']).toBe(
-        'Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-jobs/ever-jobs)',
+        'Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-co/jobs)',
       );
     });
 
