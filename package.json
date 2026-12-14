@@ -52,17 +52,17 @@
     "@prisma/client": "^6.5.0",
     "@scalar/nestjs-api-reference": "^1.2.9",
     "axios": "^1.22.0",
-    "better-sqlite3": "^12.9.0",
+    "better-sqlite3": "^13.2.0",
     "cache-manager": "^7.2.9",
     "cacheable": "^2.5.0",
     "cheerio": "^1.0.0",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
-    "dotenv": "^17.2.4",
+    "dotenv": "^18.0.10",
     "drizzle-orm": "^0.45.2",
     "exa-js": "^2.30.0",
     "graphql": "^16.15.0",
-    "https-proxy-agent": "^7.0.0",
+    "https-proxy-agent": "^9.1.0",
     "keyv": "^5.6.0",
     "nest-commander": "^3.21.0",
     "playwright": "^1.58.2",
@@ -71,12 +71,12 @@
     "reflect-metadata": "^0.2.0",
     "robots-parser": "^3.0.1",
     "rxjs": "^7.8.0",
-    "socks-proxy-agent": "^8.0.0",
+    "socks-proxy-agent": "^10.1.0",
     "tldts": "^7.4.11",
     "tough-cookie": "^6.0.2",
     "turndown": "^7.2.0",
-    "unpdf": "^1.6.2",
-    "uuid": "^13.0.0",
+    "unpdf": "^3.1.0",
+    "uuid": "^14.0.3",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -85,13 +85,12 @@
     "@nestjs/testing": "^12.6.3",
     "@swc/core": "^1.16.2",
     "@swc/jest": "^0.2.39",
-    "@types/better-sqlite3": "^7.6.13",
+    "@types/better-sqlite3": "^9.6.0",
     "@types/express": "^5.0.6",
     "@types/jest": "^30.0.0",
     "@types/node": "^26.6.5",
     "@types/supertest": "^6.0.3",
     "@types/turndown": "^5.0.5",
-    "@types/uuid": "^10.0.0",
     "@typescript-eslint/eslint-plugin": "^8.75.0",
     "@typescript-eslint/parser": "^8.75.0",
     "eslint": "^10.17.0",
@@ -109,6 +108,9 @@
     "typescript": "^6.0.3",
     "webpack": "^5.113.0",
     "webpack-node-externals": "^3.0.0"
+  },
+  "allowScripts": {
+    "better-sqlite3": false
   },
   "overrides": {
     "@graphql-tools/merge": "^9.2.8",
@@ -128,9 +130,6 @@
     "glob": "^15.0.3",
     "test-exclude": "^8.0.0",
     "minimatch@>=9": "^11.0.13",
-    "express@^4.0.0": {
-      "body-parser": "1.20.9"
-    },
     "nest-commander": {
       "@golevelup/nestjs-discovery": "^7.1.0"
     },

@@ -31,6 +31,7 @@ import {
   ListResourcesRequestSchema,
   ReadResourceRequestSchema,
 } from '@modelcontextprotocol/sdk/types.js';
+import { listenOrExit } from './listen';
 import { searchJobs, getJobDetails, listSources, searchRemoteJobs, getSalaryInsights, compareSources, JobSearchParams, CRAWL_POLICY_INPUT_SCHEMA, normalizeMcpCrawl } from './tools';
 
 const SERVER_NAME = 'ever-jobs';
@@ -477,7 +478,7 @@ async function startHttp(): Promise<void> {
   app.delete('/mcp', notAllowed);
 
   const port = Number(process.env.PORT ?? 3002);
-  app.listen(port, () => {
+  listenOrExit(app, port, () => {
     console.error(`Ever Jobs MCP Server v${SERVER_VERSION} started (HTTP/streamable mode) on :${port}`);
   });
 }
