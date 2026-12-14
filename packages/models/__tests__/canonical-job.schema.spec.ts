@@ -70,6 +70,16 @@ describe('CanonicalJobSchema (Spec 003 / T03)', () => {
 });
 
 describe('SourceObservationSchema', () => {
+  it.each(['2026-04-26T10:01:00+0200', '2026-04-26T10:01Z'])('accepts observedAt %s', (observedAt) => {
+    const result = SourceObservationSchema.safeParse({
+      site: Site.LEVER,
+      sourceJobId: 'lv-1',
+      url: 'https://jobs.lever.co/acme/1',
+      observedAt,
+    });
+    expect(result.success).toBe(true);
+  });
+
   it('accepts a minimal observation', () => {
     const r = SourceObservationSchema.safeParse({
       site: Site.LEVER,
