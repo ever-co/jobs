@@ -130,9 +130,6 @@
     "glob": "^15.0.3",
     "test-exclude": "^8.0.0",
     "minimatch@>=9": "^11.0.13",
-    "express@^4.0.0": {
-      "body-parser": "1.20.9"
-    },
     "nest-commander": {
       "@golevelup/nestjs-discovery": "^7.1.0"
     },
