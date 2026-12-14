@@ -119,6 +119,7 @@ describe('jest.config.js ESM-only packages', () => {
     '/repo/node_modules/https-proxy-agent/dist/index.js',
     '/repo/node_modules/proxy-agent-negotiate/dist/index.js',
     '/repo/node_modules/socks-proxy-agent/dist/index.js',
+    '/repo/node_modules/unpdf/dist/index.mjs',
     'C:\\repo\\node_modules\\@nestjs\\core\\index.js',
   ])('transforms %s', (file) => {
     expect(isIgnored(file)).toBe(false);

@@ -34,6 +34,7 @@ const ESM_ONLY_PACKAGES = [
   'https-proxy-agent',
   'proxy-agent-negotiate',
   'socks-proxy-agent',
+  'unpdf',
 ].join('|');
 const ESM_PACKAGE_TRANSFORMER = ['@swc/jest', {
   jsc: {
@@ -2041,7 +2042,7 @@ module.exports = {
       tsconfig: 'tsconfig.base.json',
       diagnostics: false,
     }],
-    [`[/\\\\]node_modules[/\\\\](${ESM_ONLY_PACKAGES})[/\\\\].+\\.js$`]: ESM_PACKAGE_TRANSFORMER,
+    [`[/\\\\]node_modules[/\\\\](${ESM_ONLY_PACKAGES})[/\\\\].+\\.m?js$`]: ESM_PACKAGE_TRANSFORMER,
   },
   transformIgnorePatterns: [
     `node_modules[/\\\\](?!(uuid|${ESM_ONLY_PACKAGES})[/\\\\])`,
