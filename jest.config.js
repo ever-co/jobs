@@ -1903,7 +1903,6 @@ module.exports = {
     '^@ever-jobs/source-company-vightaero$': '<rootDir>/packages/plugins/source-company-vightaero/src/index.ts',
     '^@ever-jobs/source-company-trossenrobotics$': '<rootDir>/packages/plugins/source-company-trossenrobotics/src/index.ts',
     '^@ever-jobs/source-company-syncere$': '<rootDir>/packages/plugins/source-company-syncere/src/index.ts',
-    '^@ever-jobs/source-company-launchpadbuild_ai$': '<rootDir>/packages/plugins/source-company-launchpadbuild_ai/src/index.ts',
     '^@ever-jobs/source-company-thespaceportcompany$': '<rootDir>/packages/plugins/source-company-thespaceportcompany/src/index.ts',
     '^@ever-jobs/source-company-thinkorbital$': '<rootDir>/packages/plugins/source-company-thinkorbital/src/index.ts',
     '^@ever-jobs/source-company-deftai_co$': '<rootDir>/packages/plugins/source-company-deftai_co/src/index.ts',
