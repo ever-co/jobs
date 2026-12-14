@@ -5,6 +5,31 @@
 
 ---
 
+## 2026-12-14 — The majors left after NestJS 12: proxy agents, better-sqlite3 13, dotenv 18, unpdf 3, uuid 14, Express 5 in the MCP server
+
+**Why.** The NestJS 12 change left the other majors of the weekly dependency group for a change of their own.
+
+**Change.**
+- `https-proxy-agent` 9 and `socks-proxy-agent` 10. Both ship only ES modules, so `jest.config.js` compiles them like the NestJS packages. `packages/common/__tests__/http-client-proxy-agent.spec.ts` sends requests through a local HTTP proxy and a local SOCKS proxy, and checks that the egress guard's DNS lookup is still the one that runs.
+- `better-sqlite3` 13 carries its binaries in the package, so `prebuild-install` and what it needed go. npm still starts `node-gyp` for it (npm/cli#9837); `allowScripts` in the root `package.json` stops that. npm older than 11.16 does not read `allowScripts`, see the README prerequisites.
+- `dotenv` 18. Nothing imports the root copy; `@nestjs/config` and `dotenv-expand` keep the ones they ask for.
+- `unpdf` 3, the PDF reader of the canekast and desktopmetal sources. `canekast.pdf.spec.ts` is the first test that opens a PDF.
+- `uuid` 14 has its own types, so `@types/uuid` goes.
+- `express` 5 in `apps/mcp`, the copy the API uses. Express 5 gives a listen error to the callback, so `apps/mcp/src/listen.ts` keeps the exit code 1 for a port that is taken.
+- `apps/api/src/cache/__tests__/cache.module.redis.spec.ts` pins what the cache keeps in Redis: the key, the expiry, what `clear()` leaves alone, and `wrap()`.
+
+**Overrides.** Removed: `body-parser` 1.20.9 under Express 4, which nothing installs any more.
+
+**Held back.**
+- `keyv` and `@keyv/redis` stay on 5. `cache-manager` 7.2.9 and `cacheable` 2.5.0, their latest versions, ask for `keyv` ^5.6.0 and read its raw entries. With keyv 6 `wrap()` never finds a cached value, the Redis keys lose their `keyv::keyv:` prefix, and `clear()` deletes the keys of other applications in the same Redis.
+- `@apollo/server` 6: `@nestjs/apollo` 14.2.2 accepts ^5.0.0 only. `graphql` 17: Apollo Server 5 accepts ^16.11.0 only.
+- `typescript` 7: ts-jest 29.4.15 accepts versions below 7, typescript-eslint 8.75 versions below 6.1.
+- `prisma` and `@prisma/client` 7 need a driver adapter and a change of their own.
+
+**Files:** `package.json`, `package-lock.json`, `apps/mcp/package.json`, `apps/mcp/src/{index,listen}.ts`, `jest.config.js`, `Dockerfile` (comment), `README.md`, their tests, `docs/log.md`.
+
+---
+
 ## 2026-12-14 — Move to NestJS 12, zod 4, Nx 24 and TypeScript 6
 
 **Why.** The 15 security alerts left open on 2026-12-13 each needed a major version: `zod`, `@graphql-tools/utils`, `nx`, `css-what`, `glob` and `minimatch`.
