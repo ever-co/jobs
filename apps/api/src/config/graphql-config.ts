@@ -22,3 +22,12 @@ export function resolveGraphqlEnabled(env: Env): boolean {
   if (raw === undefined || raw === '') return true;
   return ['true', '1', 'yes', 'on'].includes(raw.toLowerCase());
 }
+
+/**
+ * Give the configured GraphQL path (`graphql`, `/graphql`, `api/graphql`) its
+ * leading slash. GraphiQL sends its queries to this value as it stands, so a
+ * relative `api/graphql` would be resolved against the page itself.
+ */
+export function toGraphqlRoute(path: string): string {
+  return path.startsWith('/') ? path : `/${path}`;
+}

@@ -6,7 +6,7 @@ import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
 import { ConditionalModule, ConfigModule, ConfigService } from '@nestjs/config';
 import { StoreModule } from '@ever-jobs/plugin';
 import { AppConfigModule } from './config/config.module';
-import { resolveGraphqlEnabled } from './config/graphql-config';
+import { resolveGraphqlEnabled, toGraphqlRoute } from './config/graphql-config';
 import { AppCacheModule } from './cache/cache.module';
 import { MetricsModule } from './metrics/metrics.module';
 import { MetricsInterceptor } from './metrics/metrics.interceptor';
@@ -85,7 +85,7 @@ const ACTIVE_STORE_PROVIDERS = resolveStoreProviders(ACTIVE_STORE.id);
           // v13 serves the modern Apollo Sandbox landing page by default, so no
           // explicit landing-page plugin is configured here — adding one throws
           // "Only one plugin can implement renderLandingPage" at startup.
-          path: config.get<string>('graphql.path', 'graphql'),
+          path: toGraphqlRoute(config.get<string>('graphql.path', 'graphql')),
           introspection: true,
         }),
       }),
