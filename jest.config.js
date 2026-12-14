@@ -26,7 +26,15 @@ const TS_TRANSFORMERS = {
 
 // Packages that ship only ES modules. Node loads them through `require()`, Jest's
 // own module loader does not, so they are compiled to CommonJS for the tests.
-const ESM_ONLY_PACKAGES = ['@nestjs', 'css-what', 'graphql-ws'].join('|');
+const ESM_ONLY_PACKAGES = [
+  '@nestjs',
+  'agent-base',
+  'css-what',
+  'graphql-ws',
+  'https-proxy-agent',
+  'proxy-agent-negotiate',
+  'socks-proxy-agent',
+].join('|');
 const ESM_PACKAGE_TRANSFORMER = ['@swc/jest', {
   jsc: {
     parser: { syntax: 'ecmascript' },

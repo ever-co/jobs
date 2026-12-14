@@ -115,6 +115,10 @@ describe('jest.config.js ESM-only packages', () => {
     '/repo/node_modules/@nestjs/common/index.js',
     '/repo/node_modules/css-what/dist/index.js',
     '/repo/node_modules/@nestjs/graphql/node_modules/graphql-ws/dist/index.js',
+    '/repo/node_modules/agent-base/dist/index.js',
+    '/repo/node_modules/https-proxy-agent/dist/index.js',
+    '/repo/node_modules/proxy-agent-negotiate/dist/index.js',
+    '/repo/node_modules/socks-proxy-agent/dist/index.js',
     'C:\\repo\\node_modules\\@nestjs\\core\\index.js',
   ])('transforms %s', (file) => {
     expect(isIgnored(file)).toBe(false);
@@ -123,6 +127,7 @@ describe('jest.config.js ESM-only packages', () => {
   it.each([
     '/repo/node_modules/express/index.js',
     '/repo/node_modules/@nestjs/graphql/node_modules/ws/index.js',
+    '/repo/node_modules/axios/node_modules/https-proxy-agent/dist/index.js',
   ])('leaves %s as it is', (file) => {
     expect(isIgnored(file)).toBe(true);
   });
