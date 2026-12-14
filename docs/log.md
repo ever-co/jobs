@@ -15,6 +15,7 @@
 - `dotenv` 18. Nothing imports the root copy; `@nestjs/config` and `dotenv-expand` keep the ones they ask for.
 - `unpdf` 3, the PDF reader of the canekast and desktopmetal sources. `canekast.pdf.spec.ts` is the first test that opens a PDF.
 - `uuid` 14 has its own types, so `@types/uuid` goes.
+- `tsconfig.base.json` sets `moduleResolution` to `bundler`: the proxy agents and `unpdf` name their types only in `exports`, which the classic resolution does not read. The output stays CommonJS.
 - `express` 5 in `apps/mcp`, the copy the API uses. Express 5 gives a listen error to the callback, so `apps/mcp/src/listen.ts` keeps the exit code 1 for a port that is taken.
 - `apps/api/src/cache/__tests__/cache.module.redis.spec.ts` pins what the cache keeps in Redis: the key, the expiry, what `clear()` leaves alone, and `wrap()`.
 
@@ -26,7 +27,7 @@
 - `typescript` 7: ts-jest 29.4.15 accepts versions below 7, typescript-eslint 8.75 versions below 6.1.
 - `prisma` and `@prisma/client` 7 need a driver adapter and a change of their own.
 
-**Files:** `package.json`, `package-lock.json`, `apps/mcp/package.json`, `apps/mcp/src/{index,listen}.ts`, `jest.config.js`, `Dockerfile` (comment), `README.md`, their tests, `docs/log.md`.
+**Files:** `package.json`, `package-lock.json`, `apps/mcp/package.json`, `apps/mcp/src/{index,listen}.ts`, `tsconfig.base.json`, `jest.config.js`, `Dockerfile` (comment), `README.md`, their tests, `docs/log.md`.
 
 ---
 
