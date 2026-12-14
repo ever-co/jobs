@@ -52,7 +52,7 @@
     "@prisma/client": "^6.5.0",
     "@scalar/nestjs-api-reference": "^1.2.9",
     "axios": "^1.22.0",
-    "better-sqlite3": "^12.9.0",
+    "better-sqlite3": "^13.2.0",
     "cache-manager": "^7.2.9",
     "cacheable": "^2.5.0",
     "cheerio": "^1.0.0",
@@ -85,7 +85,7 @@
     "@nestjs/testing": "^12.6.3",
     "@swc/core": "^1.16.2",
     "@swc/jest": "^0.2.39",
-    "@types/better-sqlite3": "^7.6.13",
+    "@types/better-sqlite3": "^9.6.0",
     "@types/express": "^5.0.6",
     "@types/jest": "^30.0.0",
     "@types/node": "^26.6.5",
@@ -109,6 +109,9 @@
     "typescript": "^6.0.3",
     "webpack": "^5.113.0",
     "webpack-node-externals": "^3.0.0"
+  },
+  "allowScripts": {
+    "better-sqlite3": false
   },
   "overrides": {
     "@graphql-tools/merge": "^9.2.8",

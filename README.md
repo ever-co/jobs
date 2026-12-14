@@ -280,7 +280,7 @@ they come from an installation of Ever Jobs, this open-source job aggregator.
 ### Prerequisites
 
 - **Node.js** 22.22.3 or later in the 22 line, 24.15 or later in the 24 line, or 26 and later
-- **npm** ≥ 9.x
+- **npm** ≥ 9.x. npm older than 11.16 (it comes with Node 22, and with Node 24 before 24.18) ignores `allowScripts` in `package.json` and starts a build of `better-sqlite3`, which needs Python and a C++ toolchain (Visual Studio Build Tools on Windows). A newer npm uses the binary inside the package.
 
 ### Installation
 
