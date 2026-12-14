@@ -39,6 +39,13 @@ function tsTransform(config: Config): TransformEntry {
   return (config.transform as Record<string, TransformEntry>)[TS_KEY];
 }
 
+/** The transform Jest picks for a file of an ESM-only package. */
+function esmPackageTransform(config: Config): TransformEntry {
+  const transforms = Object.entries(config.transform as Record<string, TransformEntry>);
+  const match = transforms.find(([pattern]) => new RegExp(pattern).test('/repo/node_modules/@nestjs/common/index.js'));
+  return (match as [string, TransformEntry])[1];
+}
+
 describe('jest.config.js transformer switch (Spec 1689)', () => {
   it('defaults to @swc/jest with Nest-safe decorator settings and no preset', () => {
     const config = loadConfig(undefined);
@@ -78,11 +85,46 @@ describe('jest.config.js transformer switch (Spec 1689)', () => {
     const uuid = ['ts-jest', { tsconfig: 'tsconfig.base.json', diagnostics: false }];
     expect((swc.transform as Record<string, unknown>)[UUID_KEY]).toEqual(uuid);
     expect((typed.transform as Record<string, unknown>)[UUID_KEY]).toEqual(uuid);
+    expect(esmPackageTransform(typed)).toEqual(esmPackageTransform(swc));
+    expect(typed.transformIgnorePatterns).toEqual(swc.transformIgnorePatterns);
     expect(typed.moduleNameMapper).toEqual(swc.moduleNameMapper);
     expect(typed.testMatch).toEqual(swc.testMatch);
     expect(typed.roots).toEqual(swc.roots);
     expect(typed.maxWorkers).toBe(swc.maxWorkers);
     expect(typed.testTimeout).toBe(swc.testTimeout);
+  });
+});
+
+describe('jest.config.js ESM-only packages', () => {
+  it('compiles them to CommonJS and keeps their class names', () => {
+    const [name, options] = esmPackageTransform(loadConfig(undefined));
+    expect(name).toBe('@swc/jest');
+    expect(options).toMatchObject({
+      jsc: { parser: { syntax: 'ecmascript' }, keepClassNames: true },
+      module: { type: 'commonjs' },
+    });
+  });
+
+  const isIgnored = (file: string): boolean => {
+    const patterns = loadConfig(undefined).transformIgnorePatterns ?? [];
+    return patterns.some((pattern) => new RegExp(pattern).test(file));
+  };
+
+  it.each([
+    '/repo/node_modules/uuid/dist-node/index.js',
+    '/repo/node_modules/@nestjs/common/index.js',
+    '/repo/node_modules/css-what/dist/index.js',
+    '/repo/node_modules/@nestjs/graphql/node_modules/graphql-ws/dist/index.js',
+    'C:\\repo\\node_modules\\@nestjs\\core\\index.js',
+  ])('transforms %s', (file) => {
+    expect(isIgnored(file)).toBe(false);
+  });
+
+  it.each([
+    '/repo/node_modules/express/index.js',
+    '/repo/node_modules/@nestjs/graphql/node_modules/ws/index.js',
+  ])('leaves %s as it is', (file) => {
+    expect(isIgnored(file)).toBe(true);
   });
 });
 

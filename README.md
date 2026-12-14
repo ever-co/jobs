@@ -279,7 +279,7 @@ they come from an installation of Ever Jobs, this open-source job aggregator.
 
 ### Prerequisites
 
-- **Node.js** ≥ 18.x
+- **Node.js** 22.22.3 or later in the 22 line, 24.15 or later in the 24 line, or 26 and later
 - **npm** ≥ 9.x
 
 ### Installation
