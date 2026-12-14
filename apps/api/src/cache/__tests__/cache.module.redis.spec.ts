@@ -103,6 +103,9 @@ class FakeRedis {
       }
       case 'CLIENT':
         return '+OK\r\n';
+      // Newer clients open with this; answering it lets them run into the assertions.
+      case 'HELLO':
+        return `%1\r\n${bulkString('proto')}:3\r\n`;
       default:
         return `-ERR unknown command '${name}'\r\n`;
     }
