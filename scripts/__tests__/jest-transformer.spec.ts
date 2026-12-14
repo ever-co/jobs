@@ -113,6 +113,7 @@ describe('jest.config.js ESM-only packages', () => {
   it.each([
     '/repo/node_modules/uuid/dist-node/index.js',
     '/repo/node_modules/@nestjs/common/index.js',
+    '/repo/node_modules/css-what/dist/index.js',
     '/repo/node_modules/@nestjs/graphql/node_modules/graphql-ws/dist/index.js',
     'C:\\repo\\node_modules\\@nestjs\\core\\index.js',
   ])('transforms %s', (file) => {
