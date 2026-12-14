@@ -47,6 +47,20 @@ describe('ENABLE_GRAPHQL unset keeps GraphQL on (T-2673)', () => {
     expect(res.text).toContain("url: '/graphql'");
   });
 
+  it('serves no editor in production', async () => {
+    const savedEnv = process.env.NODE_ENV;
+    process.env.NODE_ENV = 'production';
+    const productionApp = await createTestApp();
+    try {
+      const res = await request(productionApp.getHttpServer()).get('/graphql').set('Accept', 'text/html');
+      expect(res.status).toBe(400);
+      expect(res.text).not.toContain('GraphiQL');
+    } finally {
+      process.env.NODE_ENV = savedEnv;
+      await productionApp.close();
+    }
+  });
+
   it('serves the REST routes: GET /health is 200', async () => {
     await request(app.getHttpServer()).get('/health').expect(200);
   });
