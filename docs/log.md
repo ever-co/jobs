@@ -5,6 +5,33 @@
 
 ---
 
+## 2026-12-14 — Move to NestJS 12, zod 4, Nx 24 and TypeScript 6
+
+**Why.** The 15 security alerts left open on 2026-12-13 each needed a major version: `zod`, `@graphql-tools/utils`, `nx`, `css-what`, `glob` and `minimatch`.
+
+**Change.**
+- NestJS 12 for every `@nestjs/*` package, with `@nestjs/graphql` 14, `@nestjs/apollo` 14 and `@nestjs/cache-manager` 12. `@nestjs/schematics` 12 needs TypeScript 6. `@nestjs/cli` 12 no longer installs webpack and its plugins, so the root `package.json` declares them.
+- `zod` 4.6.7 in the root and `apps/mcp`. The canonical job schemas (`packages/models/src/schemas/canonical-job.schema.ts`) import `zod/v3`, the zod 3 API that zod 4 ships: the zod 4 API refuses observation dates with a `+0200` offset or without seconds, and a field record without `value`. `exa-js` 2.30 is the first release that accepts zod 4.6.6, and it no longer depends on `openai`.
+- Nx 24. `nx.json` sets `analytics` to `false`; without it Nx stops at a question on the first interactive run.
+- Jest 30.5, ts-jest 29.4.15, ESLint 10.17 and typescript-eslint 8.75.
+- `tsconfig.base.json` names its global types (`node`, `jest`), which TypeScript 6 no longer picks up by itself, and sets `ignoreDeprecations` for `baseUrl` and the classic module resolution.
+- `jest.config.js` compiles the packages that ship only ES modules (`@nestjs/*`, `graphql-ws`, `css-what`) to CommonJS, because Jest's loader cannot `require()` them.
+- GraphiQL replaces GraphQL Playground at `/graphql` outside production. `toGraphqlRoute` gives `GRAPHQL_PATH` its leading slash, so a nested path such as `api/graphql` works in GraphiQL.
+
+**Overrides.**
+- Added: `@graphql-tools/{merge,schema,utils}` (Apollo Server 5 caps them below the patched 12.0.2 to stay installable on Node 20), `css-what` ^8.1.0 (the latest `cheerio` asks for 6), `minimatch@>=9` ^11.0.13 (Nx, the Nest CLI and fork-ts-checker pin older ones), `@golevelup/nestjs-discovery` ^7.1.0 under `nest-commander`.
+- Raised: `glob` to ^15.0.3.
+- Scoped: `body-parser` 1.20.9 now applies to Express 4 only (`apps/mcp`). Express 5 in the API uses the `body-parser` 2 it asks for.
+- Removed, because they no longer matched a package or only held a newer version back: `webpack`, `openai`, `nx`, `@angular-devkit/core`, `@nestjs/swagger`, `@yarnpkg/parsers`, `front-matter`, `request`, `external-editor`, `dockerode`, `@apollo/server`, `babel-plugin-istanbul`.
+
+**Held back.** `@apollo/server` stays on 5.5.4 and `graphql` on 16: `@nestjs/apollo` 14 accepts Apollo Server 5 only, and Apollo Server 6 needs graphql 17. TypeScript stays on 6.0: ts-jest and typescript-eslint do not accept a later one.
+
+**Node.** Building needs Node 22.22.3, 24.15 or 26 and later (`@nestjs/schematics` 12). The README said 18, which the dependencies already refused.
+
+**Files:** `package.json`, `package-lock.json`, `apps/mcp/{package,tsconfig}.json`, `nx.json`, `tsconfig.base.json`, `jest.config.js`, `apps/api/src/app.module.ts`, `apps/api/src/config/graphql-config.ts`, `packages/models/src/schemas/canonical-job.schema.ts`, `packages/plugins/source-ats-rippling/src/rippling.service.ts`, their tests, `README.md`, `docs/API_CHANGELOG.md`, `docs/log.md`.
+
+---
+
 ## 2026-12-13 — Update the packages with open security advisories
 
 **Why.** `package-lock.json` still locked versions with published advisories, four of them critical: `cross-spawn` 7.0.6, `proxy-addr` 2.0.7 and `handlebars` 4.7.9 (two).
