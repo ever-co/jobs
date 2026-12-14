@@ -3,7 +3,7 @@ FROM node:26.12.1-alpine AS builder
 
 WORKDIR /app
 
-# Native-build toolchain for the node-gyp deps.
+# Native-build toolchain for `better-sqlite3` (and any other node-gyp deps).
 # Alpine's node:26.12.1-alpine image ships without python3 / make / g++, so npm ci
 # fails when node-gyp tries to compile native modules. The toolchain only
 # lives in the builder stage — the runtime stage copies prebuilt
@@ -13,9 +13,10 @@ RUN apk add --no-cache python3 make g++ libc-dev openssl
 # Build native modules against the headers ALREADY IN THIS IMAGE instead of
 # downloading them.
 #
-# `better-sqlite3` 13 carries its musl binaries (x64 and arm64) in the package,
-# and `allowScripts` in package.json stops npm from compiling it anyway. For a
-# native module without a prebuilt binary npm runs node-gyp, which then fetches
+# `better-sqlite3` 12.11.1 publishes a musl prebuild for Node 26 (ABI 147,
+# `node-v147-linuxmusl-x64`), which `prebuild-install` downloads from GitHub.
+# When no prebuild matches (another version, or that download fails), it falls
+# back to `node-gyp rebuild`, and node-gyp then fetches
 # https://unofficial-builds.nodejs.org/download/release/v26.12.1/node-v26.12.1-headers.tar.gz,
 # and that host is reached from an ARC runner pod with unreliable egress — it
 # ETIMEDOUTs intermittently and fails the whole image build. It cost two

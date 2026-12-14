@@ -52,7 +52,7 @@
 - `typescript` 7: ts-jest 29.4.15 accepts versions below 7, typescript-eslint 8.75 versions below 6.1.
 - `prisma` and `@prisma/client` 7 need a driver adapter and a change of their own.
 
-**Files:** `package.json`, `package-lock.json`, `apps/mcp/package.json`, `apps/mcp/src/{index,listen}.ts`, `tsconfig.base.json`, `jest.config.js`, `Dockerfile` (comment), `README.md`, their tests, `docs/log.md`.
+**Files:** `package.json`, `package-lock.json`, `apps/mcp/package.json`, `apps/mcp/src/{index,listen}.ts`, `tsconfig.base.json`, `jest.config.js`, `README.md`, their tests, `docs/log.md`.
 
 ---
 
