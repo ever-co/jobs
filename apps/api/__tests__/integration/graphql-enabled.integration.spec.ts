@@ -38,6 +38,15 @@ describe('ENABLE_GRAPHQL unset keeps GraphQL on (T-2673)', () => {
     expect(res.body).toEqual({ data: { __typename: 'Query' } });
   });
 
+  it('serves a GraphQL editor to a browser, pointed at the same path', async () => {
+    const res = await request(app.getHttpServer())
+      .get('/graphql')
+      .set('Accept', 'text/html')
+      .expect(200);
+    expect(res.text).toContain('<title>GraphiQL</title>');
+    expect(res.text).toContain("url: '/graphql'");
+  });
+
   it('serves the REST routes: GET /health is 200', async () => {
     await request(app.getHttpServer()).get('/health').expect(200);
   });

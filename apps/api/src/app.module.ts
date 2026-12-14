@@ -79,12 +79,9 @@ const ACTIVE_STORE_PROVIDERS = resolveStoreProviders(ACTIVE_STORE.id);
         useFactory: (config: ConfigService) => ({
           autoSchemaFile: true,
           sortSchema: true,
-          // Apollo Server 5 removed the bundled GraphQL Playground (the old
-          // `playground: true` pulled the deprecated, unmaintained
-          // `@apollo/server-plugin-landing-page-graphql-playground`). @nestjs/apollo
-          // v13 serves the modern Apollo Sandbox landing page by default, so no
-          // explicit landing-page plugin is configured here — adding one throws
-          // "Only one plugin can implement renderLandingPage" at startup.
+          // Outside production, @nestjs/apollo serves GraphiQL to a browser that
+          // opens this path. Adding another landing-page plugin here throws "Only
+          // one plugin can implement renderLandingPage" at startup.
           path: toGraphqlRoute(config.get<string>('graphql.path', 'graphql')),
           introspection: true,
         }),
