@@ -188,6 +188,7 @@ import { CompareCommand } from './commands/compare.command';
 
 @Module({
   imports: [
+    // JobsService dependencies: PluginRegistry, ConfigService, MetricsService
     AppConfigModule,
     MetricsModule,
     PluginModule,

@@ -1,4 +1,5 @@
-import { z } from 'zod';
+// The zod 4 API refuses dates and records this schema has always accepted.
+import { z } from 'zod/v3';
 import { Site } from '../enums/site.enum';
 
 /**

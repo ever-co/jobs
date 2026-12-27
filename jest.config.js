@@ -23,6 +23,28 @@ const TS_TRANSFORMERS = {
   }],
   'ts-jest': ['ts-jest', { tsconfig: 'tsconfig.base.json' }],
 };
+
+// Packages that ship only ES modules. Node loads them through `require()`, Jest's
+// own module loader does not, so they are compiled to CommonJS for the tests.
+const ESM_ONLY_PACKAGES = [
+  '@nestjs',
+  'agent-base',
+  'css-what',
+  'graphql-ws',
+  'https-proxy-agent',
+  'proxy-agent-negotiate',
+  'socks-proxy-agent',
+  'unpdf',
+].join('|');
+const ESM_PACKAGE_TRANSFORMER = ['@swc/jest', {
+  jsc: {
+    parser: { syntax: 'ecmascript' },
+    target: 'es2021',
+    keepClassNames: true,
+  },
+  module: { type: 'commonjs' },
+}];
+
 const requestedTransformer = (process.env.JEST_TRANSFORMER || '').trim().toLowerCase();
 const tsTransformer = requestedTransformer || 'swc';
 if (!Object.hasOwn(TS_TRANSFORMERS, tsTransformer)) {
@@ -2021,9 +2043,10 @@ module.exports = {
       tsconfig: 'tsconfig.base.json',
       diagnostics: false,
     }],
+    [`[/\\\\]node_modules[/\\\\](${ESM_ONLY_PACKAGES})[/\\\\].+\\.m?js$`]: ESM_PACKAGE_TRANSFORMER,
   },
   transformIgnorePatterns: [
-    'node_modules[/\\\\](?!(uuid)[/\\\\])',
+    `node_modules[/\\\\](?!(uuid|${ESM_ONLY_PACKAGES})[/\\\\])`,
   ],
   // E2E tests hit live APIs — give each test generous timeout
   testTimeout: 120_000,

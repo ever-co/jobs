@@ -5,6 +5,72 @@
 
 ---
 
+## 2026-12-14 — Move to NestJS 12, zod 4, Nx 24 and TypeScript 6
+
+**Why.** The 15 security alerts left open on 2026-12-13 each needed a major version: `zod`, `@graphql-tools/utils`, `nx`, `css-what`, `glob` and `minimatch`.
+
+**Change.**
+- NestJS 12 for every `@nestjs/*` package, with `@nestjs/graphql` 14, `@nestjs/apollo` 14 and `@nestjs/cache-manager` 12. `@nestjs/schematics` 12 needs TypeScript 6. `@nestjs/cli` 12 no longer installs webpack and its plugins, so the root `package.json` declares them.
+- `zod` 4.6.7 in the root and `apps/mcp`. The canonical job schemas (`packages/models/src/schemas/canonical-job.schema.ts`) import `zod/v3`, the zod 3 API that zod 4 ships: the zod 4 API refuses observation dates with a `+0200` offset or without seconds, and a field record without `value`. `exa-js` 2.30 is the first release that accepts zod 4.6.6, and it no longer depends on `openai`.
+- Nx 24. `nx.json` sets `analytics` to `false`; without it Nx stops at a question on the first interactive run.
+- Jest 30.5, ts-jest 29.4.15, ESLint 10.17 and typescript-eslint 8.75.
+- `tsconfig.base.json` names its global types (`node`, `jest`), which TypeScript 6 no longer picks up by itself, and sets `ignoreDeprecations` for `baseUrl` and the classic module resolution.
+- `jest.config.js` compiles the packages that ship only ES modules (`@nestjs/*`, `graphql-ws`, `css-what`) to CommonJS, because Jest's loader cannot `require()` them.
+- GraphiQL replaces GraphQL Playground at `/graphql` outside production. `toGraphqlRoute` gives `GRAPHQL_PATH` its leading slash, so a nested path such as `api/graphql` works in GraphiQL.
+
+**Overrides.**
+- Added: `@graphql-tools/{merge,schema,utils}` (Apollo Server 5 caps them below the patched 12.0.2 to stay installable on Node 20), `css-what` ^8.1.0 (the latest `cheerio` asks for 6), `minimatch@>=9` ^11.0.13 (Nx, the Nest CLI and fork-ts-checker pin older ones), `@golevelup/nestjs-discovery` ^7.1.0 under `nest-commander`.
+- Raised: `glob` to ^15.0.3.
+- Scoped: `body-parser` 1.20.9 now applies to Express 4 only (`apps/mcp`). Express 5 in the API uses the `body-parser` 2 it asks for.
+- Removed, because they no longer matched a package or only held a newer version back: `webpack`, `openai`, `nx`, `@angular-devkit/core`, `@nestjs/swagger`, `@yarnpkg/parsers`, `front-matter`, `request`, `external-editor`, `dockerode`, `@apollo/server`, `babel-plugin-istanbul`.
+
+**Held back.** `@apollo/server` stays on 5.5.4 and `graphql` on 16: `@nestjs/apollo` 14 accepts Apollo Server 5 only, and Apollo Server 6 needs graphql 17. TypeScript stays on 6.0: ts-jest and typescript-eslint do not accept a later one.
+
+**Node.** Building needs Node 22.22.3, 24.15 or 26 and later (`@nestjs/schematics` 12). The README said 18, which the dependencies already refused.
+
+**Files:** `package.json`, `package-lock.json`, `apps/mcp/{package,tsconfig}.json`, `nx.json`, `tsconfig.base.json`, `jest.config.js`, `apps/api/src/app.module.ts`, `apps/api/src/config/graphql-config.ts`, `packages/models/src/schemas/canonical-job.schema.ts`, `packages/plugins/source-ats-rippling/src/rippling.service.ts`, their tests, `README.md`, `docs/API_CHANGELOG.md`, `docs/log.md`.
+
+### The majors left after NestJS 12: proxy agents, better-sqlite3 13, dotenv 18, unpdf 3, uuid 14, Express 5 in the MCP server
+
+**Why.** The NestJS 12 change left the other majors of the weekly dependency group for a change of their own.
+
+**Change.**
+- `https-proxy-agent` 9 and `socks-proxy-agent` 10. Both ship only ES modules, so `jest.config.js` compiles them like the NestJS packages. `packages/common/__tests__/http-client-proxy-agent.spec.ts` sends requests through a local HTTP proxy and a local SOCKS proxy, and checks that the egress guard's DNS lookup is still the one that runs.
+- `better-sqlite3` 13 carries its binaries in the package, so `prebuild-install` and what it needed go. npm still starts `node-gyp` for it (npm/cli#9837); `allowScripts` in the root `package.json` stops that. npm older than 11.16 does not read `allowScripts`, see the README prerequisites.
+- `dotenv` 18. Nothing imports the root copy; `@nestjs/config` and `dotenv-expand` keep the ones they ask for.
+- `unpdf` 3, the PDF reader of the canekast and desktopmetal sources. `canekast.pdf.spec.ts` is the first test that opens a PDF.
+- `uuid` 14 has its own types, so `@types/uuid` goes.
+- `tsconfig.base.json` sets `moduleResolution` to `bundler`: the proxy agents and `unpdf` name their types only in `exports`, which the classic resolution does not read. The output stays CommonJS.
+- `express` 5 in `apps/mcp`, the copy the API uses. Express 5 gives a listen error to the callback, so `apps/mcp/src/listen.ts` keeps the exit code 1 for a port that is taken.
+- `apps/api/src/cache/__tests__/cache.module.redis.spec.ts` pins what the cache keeps in Redis: the key, the expiry, what `clear()` leaves alone, and `wrap()`.
+
+**Overrides.** Removed: `body-parser` 1.20.9 under Express 4, which nothing installs any more.
+
+**Held back.**
+- `keyv` and `@keyv/redis` stay on 5. `cache-manager` 7.2.9 and `cacheable` 2.5.0, their latest versions, ask for `keyv` ^5.6.0 and read its raw entries. With keyv 6 `wrap()` never finds a cached value, the Redis keys lose their `keyv::keyv:` prefix, and `clear()` deletes the keys of other applications in the same Redis.
+- `@apollo/server` 6: `@nestjs/apollo` 14.2.2 accepts ^5.0.0 only. `graphql` 17: Apollo Server 5 accepts ^16.11.0 only.
+- `typescript` 7: ts-jest 29.4.15 accepts versions below 7, typescript-eslint 8.75 versions below 6.1.
+- `prisma` and `@prisma/client` 7 need a driver adapter and a change of their own.
+
+**Files:** `package.json`, `package-lock.json`, `apps/mcp/package.json`, `apps/mcp/src/{index,listen}.ts`, `tsconfig.base.json`, `jest.config.js`, `README.md`, their tests, `docs/log.md`.
+
+---
+
+## 2026-12-13 — Update the packages with open security advisories
+
+**Why.** `package-lock.json` still locked versions with published advisories, four of them critical: `cross-spawn` 7.0.6, `proxy-addr` 2.0.7 and `handlebars` 4.7.9 (two).
+
+**Change.**
+- `package.json`: the security overrides move to the fixed versions: `multer` 2.5.0, `qs` 6.17.2, `ws` 8.23.2 (`openai`, `@nestjs/graphql`), `undici` 6.29.2 (`testcontainers`), `body-parser` 1.20.9 (`express`, `@nestjs/platform-express`), `fast-uri` ^3.1.9, `js-yaml` ^4.3.3 and ^3.15.3. `axios` is now ^1.22.0.
+- `package-lock.json`: 27 packages move inside their major, among them `cross-spawn` 7.1.2, `proxy-addr` 2.0.8, `handlebars` 4.7.10, `hono` 4.13.26, `undici` 7.30.5 and `@modelcontextprotocol/sdk` 1.32.2. `@hono/node-server` goes from 1.19.17 to 2.1.11; only the MCP SDK uses it, and its range allows both.
+- `proxy-from-env` ^2.1.0 becomes a dependency of the root `package.json`. The egress guard (`packages/common/src/http/http-client.ts`, Spec 1690 §4.8) loads it to learn whether a request skips the forward proxy, and until now it was there only because axios depended on it. axios 1.22 carries its own copy, so without the declaration a `NO_PROXY` host behind `HTTPS_PROXY` would go out with no DNS guard. The existing case "with HTTPS_PROXY set, a NO_PROXY host goes direct and is DNS-guarded" covers it.
+
+**Not included.** `@graphql-tools/utils` 12.0.2 needs `@nestjs/graphql` 14 and with it NestJS 12; `zod` 4.6.6 and `nx` 22.7.10 are majors too. Each needs its own change. Do not run a blanket `npm audit fix` on this lockfile: it takes `prisma` down to 6.12.0 while `@prisma/client` stays at 6.19.3, and it drops `openai`, which `exa-js` requires.
+
+**Files:** `package.json`, `package-lock.json`, `packages/common/src/http/http-client.ts` (comment), `docs/log.md`.
+
+---
+
 ## 2026-12-06 — Follow the repo rename to `ever-co/jobs` in the spec-number band and the crawler User-Agent
 
 **Why.** The repository moved from `ever-jobs/ever-jobs` to `ever-co/jobs` on 2026-12-06. `scripts/next-spec-number.ts` finds the fork's band from `git remote get-url origin`, and `.specify/ranges.json` keyed the upstream band (1–4999) on `ever-jobs/ever-jobs`, so `npm run spec:next` failed with "No reserved range" in a fresh `ever-co/jobs` clone. The crawler's default User-Agent still linked operators to the old URL.
@@ -492,6 +558,14 @@ One dated entry for the day; each fix has its own section.
 **Files:** `apps/api/src/metrics/metrics.service.ts`, `apps/api/src/jobs/metrics-circuit-breaker.bridge.ts`, tests `apps/api/src/metrics/__tests__/metrics.service.spec.ts`, `apps/api/src/jobs/__tests__/metrics-circuit-breaker.bridge.spec.ts` (new); `.specify/specs/1760-sources-total-metric/{spec,plan,tasks}.md`, `docs/{index,log}.md`.
 
 **Validation:** written without a shell, so the new specs were not run here; CI on the pull request is the first run.
+
+## 2026-10-24 — Dockerfile comment: better-sqlite3 has a musl prebuild for Node 26
+
+**Change:** The builder-stage comment in `Dockerfile` said `better-sqlite3` publishes no musl prebuild, so `prebuild-install` always misses and `node-gyp` always compiles. That is no longer true: 12.11.1 ships `node-v147-linuxmusl-x64` (Node 26), and the dev, stage and prod pods load the module. The comment now calls `node-gyp rebuild` the fallback when no prebuild matches; the toolchain and `npm_config_nodedir` stay for that fallback. Comment only, no build change. Raised by Greptile on PR #116.
+
+**Files:** `Dockerfile`, `docs/log.md`.
+
+---
 
 ## 2026-10-23 — Node 26.12.1 runtime (security release)
 

@@ -1,4 +1,4 @@
-import { GRAPHQL_ENABLED_ENV_VAR, resolveGraphqlEnabled } from '../graphql-config';
+import { GRAPHQL_ENABLED_ENV_VAR, resolveGraphqlEnabled, toGraphqlRoute } from '../graphql-config';
 import configuration from '../configuration';
 
 /**
@@ -39,5 +39,15 @@ describe('resolveGraphqlEnabled (T-2673)', () => {
       else process.env.ENABLE_GRAPHQL = value;
       expect(configuration().graphql.enabled).toBe(resolveGraphqlEnabled(process.env));
     });
+  });
+});
+
+describe('toGraphqlRoute', () => {
+  it.each([
+    ['graphql', '/graphql'],
+    ['/graphql', '/graphql'],
+    ['api/graphql', '/api/graphql'],
+  ])('turns GRAPHQL_PATH=%s into %s', (path, route) => {
+    expect(toGraphqlRoute(path)).toBe(route);
   });
 });

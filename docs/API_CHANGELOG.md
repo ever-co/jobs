@@ -1,5 +1,15 @@
 # API Changelog
 
+### [Unreleased] - 2026-12-14
+
+#### Changed
+
+- **Outside production, `/graphql` (or `GRAPHQL_PATH`) opens GraphiQL in a browser** (was GraphQL Playground, which the NestJS 12 release of `@nestjs/apollo` no longer includes). In production a browser gets no editor, as before. The schema, introspection and every query are unchanged.
+
+#### Fixed
+
+- **A request body the API cannot read answers with a client error instead of a 500**: 413 when it is over the size limit, 415 for an unsupported charset or content encoding. `detail` is unchanged; `error` now carries the same text (was `Internal Server Error`).
+
 ### [Unreleased] - 2026-12-06
 
 #### Changed
