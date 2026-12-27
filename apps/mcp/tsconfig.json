@@ -8,6 +8,7 @@
     "target": "ES2021",
     "esModuleInterop": true,
     "resolveJsonModule": true,
+    "types": ["node"],
     "skipLibCheck": true
   },
   "include": ["src/**/*"]

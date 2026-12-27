@@ -28,7 +28,7 @@ export const WELLFOUND_DEFAULT_RESULTS = 15;
  * not pass `userAgent`. The landing pages answer it with a normal 200.
  */
 export const WELLFOUND_USER_AGENT =
-  'Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-jobs/ever-jobs)';
+  'Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-co/jobs)';
 
 /** Content negotiation for the HTML landing pages. */
 export const WELLFOUND_HTTP_HEADERS: Record<string, string> = {

@@ -63,9 +63,10 @@ import {
   SearchRunOptions,
   clampResultsWanted,
   describeTerm,
+  dropCallerCaCert,
   normalizeSearchInput,
 } from './search-input';
-import { SearchCompleteness, isSearchCompleteness } from './search-completeness';
+import { SearchCompleteness, failedSingleSourceReason, isSearchCompleteness } from './search-completeness';
 import { SEARCH_CACHE_ENDPOINT, readCachedSearch, toCachedSearch } from './search-cache';
 import {
   DEFAULT_CACHE_MAX_JOBS,
@@ -337,6 +338,8 @@ export class JobsController {
     // so "", "   ", null and an omitted term are one request and one cache
     // entry, and the log never prints term="undefined".
     normalizeSearchInput(input);
+    // T-2880 — before the cache key and every path below (JSON, CSV, NDJSON).
+    this.stripCallerCaCert(input);
     // Spec 1720 / FR-12 — clamp before the cache key, so an over-cap request
     // shares the entry of the request the server will actually run.
     const maxResultsWanted = this.configService.get<number>(
@@ -590,6 +593,19 @@ export class JobsController {
   }
 
   /**
+   * T-2880 — a caller's `caCert` turns off upstream TLS certificate checks for
+   * its whole search, so it is dropped unless the operator set
+   * EVER_JOBS_ALLOW_CALLER_INSECURE_TLS=true (`proxy.allowCallerInsecureTls`).
+   */
+  private stripCallerCaCert(input: ScraperInputDto): void {
+    dropCallerCaCert(
+      input,
+      this.configService.get<boolean>('proxy.allowCallerInsecureTls', false) === true,
+      this.logger,
+    );
+  }
+
+  /**
    * Take one of the `rawCapture.maxConcurrent` capture slots, or throw 429.
    * Returns the release function (idempotent).
    */
@@ -653,26 +669,47 @@ export class JobsController {
    *
    * Searches jobs then returns summary statistics, company intelligence,
    * and per-site comparison — a different response shape from /search.
+   * The exclusion filters (Spec 1700) and the `careerLevels` filter
+   * (Spec 1730) narrow the analysed set exactly as they narrow /search.
    */
   @Post('analyze')
   @ApiOperation({
     summary: 'Search and analyze jobs',
     description:
-      'Searches jobs from selected sites, then returns summary statistics, company intelligence, and per-site comparison.',
+      'Searches jobs from selected sites, then returns summary statistics, company intelligence, and per-site comparison. ' +
+      'The exclusion filters (excludeTitleTerms, excludeKeywords, excludePresets) and careerLevels remove the same jobs ' +
+      'from the analysis as they remove from a /search result. A careerLevels filter that cannot be applied (no ' +
+      'career-level classifier available) is a 503, as on /search.',
   })
   @ApiResponse({
     status: 200,
     description: 'Full analysis including summary, company insights, and site comparison.',
   })
   async analyzeJobs(@Body() input: ScraperInputDto): Promise<JobAnalysisDto> {
+    this.stripCallerCaCert(input);
     this.logger.log(
       `Analyze request: sites=${input.siteType?.join(',') ?? 'all'}, term=${describeTerm(input)}, location=${input.location ? JSON.stringify(input.location) : '<none>'}`,
     );
     const found = await this.jobsService.searchJobs(input);
     // Spec 1700 — analyse the same set a search with these exclusions returns.
-    const jobs = hasExclusionInput(input)
-      ? applyJobExclusions(found, exclusionSpecFromInput(input)).kept
-      : found;
+    // T-2883 — and the same `careerLevels` filter (Spec 1730). That filter
+    // lives in the aggregator, so a request with one goes through it (no dedup,
+    // no persistence, no URL skip: the analysis keeps its raw fan-out). It
+    // fails closed with 503 when it cannot run, as /search does. A request
+    // without `careerLevels` (or with `[]`) keeps the pre-T-2883 path.
+    let jobs = found;
+    if (input.careerLevels?.length) {
+      const filtered = await this.aggregator.aggregateRaw(found, {
+        dedup: false,
+        persist: false,
+        dedupByUrl: false,
+        careerLevels: input.careerLevels,
+        ...(hasExclusionInput(input) ? { exclusions: exclusionSpecFromInput(input) } : {}),
+      });
+      jobs = filtered.jobs;
+    } else if (hasExclusionInput(input)) {
+      jobs = applyJobExclusions(found, exclusionSpecFromInput(input)).kept;
+    }
     // T-2605 — the summary needs the flag the jobs were scraped with.
     const analysis = this.analyticsService.analyze(jobs, {
       enforceAnnualSalary: input.enforceAnnualSalary,
@@ -770,12 +807,13 @@ export class JobsController {
       // repeat call returns it instead of re-scraping. Single-source only —
       // on a fan-out at least one failure is normal (e.g. browser_unavailable
       // on browser-less deployments), so a wide rule would disable caching.
-      const failedSingleSource =
-        perSource.length === 1 && !['ok', 'empty'].includes(perSource[0].reason);
+      // T-2982 — one source searched in several locations reports one row per
+      // location, so the check covers every row of that one site.
+      const failedSingleSource = failedSingleSourceReason(perSource);
       if (completeness?.complete === false) {
         this.logger.log(`Not caching an incomplete crawl (${completeness.stopReason})`);
       } else if (failedSingleSource) {
-        this.logger.log(`Not caching a failed single-source result (${perSource[0].reason})`);
+        this.logger.log(`Not caching a failed single-source result (${failedSingleSource})`);
       } else if (isCacheableJobCount(rawJobs.length, cacheMaxJobs)) {
         await this.cacheService.set(cacheParams, toCachedSearch(rawJobs, completeness));
       } else {

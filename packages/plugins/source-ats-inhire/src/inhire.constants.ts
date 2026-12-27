@@ -96,7 +96,7 @@ export const INHIRE_JOB_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4
  * browser User-Agent and no client-identification header is sent.
  */
 export const INHIRE_USER_AGENT =
-  'Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-jobs/ever-jobs)';
+  'Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-co/jobs)';
 
 /** Default headers for every request (the tenant header is added per request). */
 export const INHIRE_HEADERS: Record<string, string> = {

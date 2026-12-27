@@ -32,7 +32,7 @@
     {
       "key": "default (any) | linkedin | no caller",
       "fields": {
-        "userAgent": "Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-jobs/ever-jobs)",
+        "userAgent": "Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-co/jobs)",
         "userAgentMode": "identify",
         "stripClientHints": true,
         "proxyRotation": "per-host",
@@ -151,7 +151,7 @@
     {
       "key": "default (any) | greenhouse | no caller",
       "fields": {
-        "userAgent": "Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-jobs/ever-jobs)",
+        "userAgent": "Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-co/jobs)",
         "userAgentMode": "identify",
         "stripClientHints": true,
         "proxyRotation": "per-host",
@@ -270,7 +270,7 @@
     {
       "key": "default (any) | usajobs | no caller",
       "fields": {
-        "userAgent": "Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-jobs/ever-jobs)",
+        "userAgent": "Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-co/jobs)",
         "userAgentMode": "plugin",
         "stripClientHints": true,
         "proxyRotation": "per-host",
@@ -389,7 +389,7 @@
     {
       "key": "default (any) | liveness-http | no caller",
       "fields": {
-        "userAgent": "Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-jobs/ever-jobs)",
+        "userAgent": "Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-co/jobs)",
         "userAgentMode": "identify",
         "stripClientHints": true,
         "proxyRotation": "per-host",
@@ -508,7 +508,7 @@
     {
       "key": "default (any) | domain-manifest | no caller",
       "fields": {
-        "userAgent": "Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-jobs/ever-jobs)",
+        "userAgent": "Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-co/jobs)",
         "userAgentMode": "identify",
         "stripClientHints": true,
         "proxyRotation": "per-host",
@@ -627,7 +627,7 @@
     {
       "key": "none | linkedin | no caller",
       "fields": {
-        "userAgent": "Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-jobs/ever-jobs)",
+        "userAgent": "Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-co/jobs)",
         "userAgentMode": "identify",
         "stripClientHints": true,
         "proxyRotation": "per-host",
@@ -688,7 +688,7 @@
     {
       "key": "none | linkedin | broad caller",
       "fields": {
-        "userAgent": "Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-jobs/ever-jobs)",
+        "userAgent": "Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-co/jobs)",
         "userAgentMode": "identify",
         "stripClientHints": true,
         "proxyRotation": "per-host",
@@ -757,7 +757,7 @@
     {
       "key": "none | greenhouse | no caller",
       "fields": {
-        "userAgent": "Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-jobs/ever-jobs)",
+        "userAgent": "Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-co/jobs)",
         "userAgentMode": "identify",
         "stripClientHints": true,
         "proxyRotation": "per-host",
@@ -818,7 +818,7 @@
     {
       "key": "none | greenhouse | broad caller",
       "fields": {
-        "userAgent": "Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-jobs/ever-jobs)",
+        "userAgent": "Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-co/jobs)",
         "userAgentMode": "identify",
         "stripClientHints": true,
         "proxyRotation": "per-host",
@@ -887,7 +887,7 @@
     {
       "key": "none | usajobs | no caller",
       "fields": {
-        "userAgent": "Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-jobs/ever-jobs)",
+        "userAgent": "Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-co/jobs)",
         "userAgentMode": "plugin",
         "stripClientHints": true,
         "proxyRotation": "per-host",
@@ -948,7 +948,7 @@
     {
       "key": "none | usajobs | broad caller",
       "fields": {
-        "userAgent": "Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-jobs/ever-jobs)",
+        "userAgent": "Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-co/jobs)",
         "userAgentMode": "plugin",
         "stripClientHints": true,
         "proxyRotation": "per-host",
@@ -1017,7 +1017,7 @@
     {
       "key": "none | liveness-http | no caller",
       "fields": {
-        "userAgent": "Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-jobs/ever-jobs)",
+        "userAgent": "Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-co/jobs)",
         "userAgentMode": "identify",
         "stripClientHints": true,
         "proxyRotation": "per-host",
@@ -1078,7 +1078,7 @@
     {
       "key": "none | liveness-http | broad caller",
       "fields": {
-        "userAgent": "Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-jobs/ever-jobs)",
+        "userAgent": "Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-co/jobs)",
         "userAgentMode": "identify",
         "stripClientHints": true,
         "proxyRotation": "per-host",
@@ -1147,7 +1147,7 @@
     {
       "key": "none | domain-manifest | no caller",
       "fields": {
-        "userAgent": "Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-jobs/ever-jobs)",
+        "userAgent": "Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-co/jobs)",
         "userAgentMode": "identify",
         "stripClientHints": true,
         "proxyRotation": "per-host",
@@ -1208,7 +1208,7 @@
     {
       "key": "none | domain-manifest | broad caller",
       "fields": {
-        "userAgent": "Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-jobs/ever-jobs)",
+        "userAgent": "Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-co/jobs)",
         "userAgentMode": "identify",
         "stripClientHints": true,
         "proxyRotation": "per-host",

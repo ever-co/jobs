@@ -9,6 +9,7 @@ import { CacheService } from '../cache/cache.service';
 import { describeTerm, normalizeSearchInput } from './search-input';
 import { DEFAULT_CACHE_MAX_JOBS, isCacheableJobCount } from '../config/search-config';
 import { searchCacheParams } from './search-cache-params';
+import { failedSingleSourceReason } from './search-completeness';
 import {
   CrawlPolicyGqlInput,
   SearchJobsInput,
@@ -37,6 +38,16 @@ export function toCrawlPolicyDto(
     set++;
   }
   return set > 0 ? dto : undefined;
+}
+
+/**
+ * T-2882 — `JobPostDto` carries the logo as `companyLogo`; `JobPostGql.logoUrl` is
+ * its GraphQL name. Returns a shallow copy with `logoUrl` set to the job's
+ * `companyLogo` (null when there is none). The job itself is not changed: it can
+ * be an object the search cache holds.
+ */
+export function toJobPostGql(job: JobPostDto): JobPostDto & { logoUrl: string | null } {
+  return { ...job, logoUrl: job.companyLogo ?? null };
 }
 
 /**
@@ -159,9 +170,15 @@ export class JobsResolver {
       // Spec 1721 / FR-20 — like the REST path, an incomplete crawl (the
       // deadline or the job ceiling left sources unscraped) is served but never
       // cached: a retry within the TTL must get a fresh chance at those sources.
+      // T-2982 — nor is a failed single-source result (Spec 5164 on REST):
+      // cached, a blocked or timed-out source would be served as `[]` for the
+      // whole TTL, even after it recovers.
       // Spec 1720 / FR-13 — and the same size bound.
+      const failedSingleSource = failedSingleSourceReason(result.perSource);
       if (result.completeness?.complete === false) {
         this.logger.log(`Not caching an incomplete crawl (${result.completeness.stopReason})`);
+      } else if (failedSingleSource) {
+        this.logger.log(`Not caching a failed single-source result (${failedSingleSource})`);
       } else if (
         isCacheableJobCount(
           rawJobs.length,
@@ -188,7 +205,7 @@ export class JobsResolver {
 
     return {
       count: aggregated.jobs.length,
-      jobs: aggregated.jobs as any[],
+      jobs: aggregated.jobs.map(toJobPostGql) as any[],
       cached: fromCache,
       deduped: aggregated.deduped,
       rawCount: aggregated.rawCount,

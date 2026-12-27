@@ -7,6 +7,7 @@ import {
 import { resolvePersistSearch } from './store-config';
 import { resolveShutdownDrainTimeoutMs } from './shutdown-config';
 import { resolveTrustProxy } from './trust-proxy-config';
+import { resolveGraphqlEnabled } from './graphql-config';
 import { resolveDeadlineAllowUnbounded, resolveSearchDeadlineMaxMs } from './search-deadline-config';
 import { resolveIncludeRawConfig } from './include-raw-config';
 import {
@@ -80,6 +81,10 @@ export default () => {
     proxy: {
       defaults: parseList(process.env.DEFAULT_PROXIES),
       caCertPath: process.env.CA_CERT_PATH || null,
+      // T-2880 — a caller's `caCert` turns off upstream TLS certificate checks
+      // for its whole search, so the REST API drops it unless
+      // EVER_JOBS_ALLOW_CALLER_INSECURE_TLS=true. The CLI's --ca-cert is unaffected.
+      allowCallerInsecureTls: parseBool(process.env.EVER_JOBS_ALLOW_CALLER_INSECURE_TLS, false),
     },
 
     // Search Defaults
@@ -261,7 +266,8 @@ export default () => {
 
     // GraphQL
     graphql: {
-      enabled: parseBool(process.env.ENABLE_GRAPHQL, true),
+      /** ENABLE_GRAPHQL — AppModule imports GraphQLModule only when this is on (T-2673). */
+      enabled: resolveGraphqlEnabled(process.env),
       playground: parseBool(process.env.GRAPHQL_PLAYGROUND, true),
       path: process.env.GRAPHQL_PATH || 'graphql',
     },

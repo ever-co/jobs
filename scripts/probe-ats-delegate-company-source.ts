@@ -78,7 +78,7 @@ export const WORKDAY_PROBE_PAGE_SIZE = 20;
 
 /** Honest, identifying UA — no browser impersonation. */
 export const PROBE_USER_AGENT =
-  'EverJobs-SourceVerifier/1.0 (+https://github.com/ever-co/ever-jobs; ' +
+  'EverJobs-SourceVerifier/1.0 (+https://github.com/ever-co/jobs; ' +
   'one-off careers-listing check, max 1 req/s)';
 
 export interface CandidateVariant {

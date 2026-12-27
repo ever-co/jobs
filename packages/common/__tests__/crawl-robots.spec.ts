@@ -121,7 +121,7 @@ describe('RobotsTxtCache — Spec 1690 §4.7', () => {
       const cache = new RobotsTxtCache({ now });
       const body = 'User-agent: AcmeJobs\nDisallow: /\n\nUser-agent: EverJobs\nDisallow: /nope\n';
       const fetcher = fetcherReturning(200, body);
-      const contact = 'Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-jobs/ever-jobs; ops@acme.example)';
+      const contact = 'Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-co/jobs; ops@acme.example)';
       expect((await cache.check('https://x.example/nope', contact, 'respect', fetcher)).allowed).toBe(false);
       expect((await cache.check('https://x.example/ok', contact, 'respect', fetcher)).allowed).toBe(true);
       expect((await cache.check('https://x.example/ok', 'AcmeJobs/2.0 (+ops@acme.example)', 'respect', fetcher)).allowed).toBe(false);
@@ -443,7 +443,7 @@ describe('robotsProductToken', () => {
 
   it('is the first product token of any other UA', () => {
     expect(robotsProductToken(LEGACY_BROWSER_USER_AGENT)).toBe('Mozilla');
-    expect(robotsProductToken('AcmeJobs/2.0 (+https://github.com/ever-jobs/ever-jobs)')).toBe('AcmeJobs');
+    expect(robotsProductToken('AcmeJobs/2.0 (+https://github.com/ever-co/jobs)')).toBe('AcmeJobs');
     expect(robotsProductToken('someone@agency.gov')).toBe('someone@agency.gov');
     expect(robotsProductToken('(weird)')).toBe('*');
   });

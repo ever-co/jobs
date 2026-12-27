@@ -45,6 +45,11 @@ A band may set an optional `policy` in `ranges.json`:
   (e.g. after a cross-fork merge). `spec:next` prints those reserved numbers on
   stderr.
 
+A band may also list `aliases`: other `owner/repo` names that resolve to it. A
+renamed repository keeps its old name there (the upstream band is `ever-co/jobs`
+with alias `ever-jobs/ever-jobs`), so a checkout whose `origin` still names the
+old repository mints in the same band.
+
 `docs-lint` enforces the registry on every push/PR: bands stay disjoint, every
 spec number sits inside a reserved band, and no two directories share a number
 (except a small allow-list of numbers already duplicated across forks before
