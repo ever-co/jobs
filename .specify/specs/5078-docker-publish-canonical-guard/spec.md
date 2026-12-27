@@ -24,7 +24,7 @@ Every fork therefore gets a guaranteed-red workflow on each push to those branch
 ## 2. Goals
 
 - Skip the build/publish jobs when the workflow runs outside the canonical repository.
-- Zero behavior change in the canonical repo (`ever-jobs/ever-jobs`).
+- Zero behavior change in the canonical repo (`ever-co/jobs`).
 - No new inputs, secrets, or vars.
 
 ## 3. Non-Goals
@@ -40,7 +40,7 @@ Every fork therefore gets a guaranteed-red workflow on each push to those branch
 
 | ID    | Requirement                                                                 | Priority |
 | ----- | --------------------------------------------------------------------------- | -------- |
-| FR-1  | Both `build` and `build-mcp` jobs run only when `github.repository == 'ever-jobs/ever-jobs'`. | must     |
+| FR-1  | Both `build` and `build-mcp` jobs run only when `github.repository == 'ever-co/jobs'`. | must     |
 | FR-2  | On forks the jobs report as skipped, not failed.                            | must     |
 | FR-3  | Canonical-repo behavior (tags, cache, runners, triggers) is unchanged.      | must     |
 
@@ -57,10 +57,10 @@ Every fork therefore gets a guaranteed-red workflow on each push to those branch
 ```yaml
 jobs:
   build:
-    if: ${{ github.repository == 'ever-jobs/ever-jobs' }}
+    if: ${{ github.repository == 'ever-co/jobs' }}
     ...
   build-mcp:
-    if: ${{ github.repository == 'ever-jobs/ever-jobs' }}
+    if: ${{ github.repository == 'ever-co/jobs' }}
     ...
 ```
 

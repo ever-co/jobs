@@ -103,6 +103,18 @@ describe('GraphQL searchJobs input through the production ValidationPipe (Spec 1
   const gql = (query: string) =>
     request(app.getHttpServer()).post('/graphql').send({ query }).set('Content-Type', 'application/json');
 
+  it('answers 413 when the body is over the size limit', async () => {
+    const res = await gql(`{ __typename } # ${'a'.repeat(200 * 1024)}`);
+    expect(res.status).toBe(413);
+    expect(res.body).toMatchObject({ statusCode: 413, detail: 'request entity too large' });
+  });
+
+  it('answers 415 when the body has an unsupported charset', async () => {
+    const res = await gql('{ __typename }').set('Content-Type', 'application/json; charset=foo');
+    expect(res.status).toBe(415);
+    expect(res.body).toMatchObject({ statusCode: 415, detail: 'unsupported charset "FOO"' });
+  });
+
   it('applies the careerLevels filter (fails closed, not open)', async () => {
     const res = await gql(`{
       searchJobs(input: { searchTerm: "engineer", careerLevels: ["principal"] }) {
@@ -241,6 +253,18 @@ describe('GraphQL searchJobs input through the production ValidationPipe (Spec 1
       expect(res.status).toBe(400);
       expect(JSON.stringify(res.body)).toMatch(/careerLevels/);
       expect(jobsService.searchJobsWithDiagnostics).not.toHaveBeenCalled();
+    });
+
+    it('answers 413 when the body is over the size limit', async () => {
+      const res = await search({ searchTerm: 'a'.repeat(200 * 1024) });
+      expect(res.status).toBe(413);
+      expect(res.body).toMatchObject({ statusCode: 413, detail: 'request entity too large' });
+    });
+
+    it('answers 415 when the body has an unsupported charset', async () => {
+      const res = await search({ searchTerm: 'engineer' }).set('Content-Type', 'application/json; charset=foo');
+      expect(res.status).toBe(415);
+      expect(res.body).toMatchObject({ statusCode: 415, detail: 'unsupported charset "FOO"' });
     });
   });
 });

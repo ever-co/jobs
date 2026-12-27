@@ -23,9 +23,31 @@ const TS_TRANSFORMERS = {
   }],
   'ts-jest': ['ts-jest', { tsconfig: 'tsconfig.base.json' }],
 };
+
+// Packages that ship only ES modules. Node loads them through `require()`, Jest's
+// own module loader does not, so they are compiled to CommonJS for the tests.
+const ESM_ONLY_PACKAGES = [
+  '@nestjs',
+  'agent-base',
+  'css-what',
+  'graphql-ws',
+  'https-proxy-agent',
+  'proxy-agent-negotiate',
+  'socks-proxy-agent',
+  'unpdf',
+].join('|');
+const ESM_PACKAGE_TRANSFORMER = ['@swc/jest', {
+  jsc: {
+    parser: { syntax: 'ecmascript' },
+    target: 'es2021',
+    keepClassNames: true,
+  },
+  module: { type: 'commonjs' },
+}];
+
 const requestedTransformer = (process.env.JEST_TRANSFORMER || '').trim().toLowerCase();
 const tsTransformer = requestedTransformer || 'swc';
-if (!Object.prototype.hasOwnProperty.call(TS_TRANSFORMERS, tsTransformer)) {
+if (!Object.hasOwn(TS_TRANSFORMERS, tsTransformer)) {
   throw new Error(
     `Unknown JEST_TRANSFORMER "${process.env.JEST_TRANSFORMER}" — expected one of: ${Object.keys(TS_TRANSFORMERS).join(', ')}`,
   );
@@ -1144,6 +1166,7 @@ module.exports = {
     '^@ever-jobs/source-ats-teamtailor$': '<rootDir>/packages/plugins/source-ats-teamtailor/src/index.ts',
     '^@ever-jobs/source-usajobs$': '<rootDir>/packages/plugins/source-usajobs/src/index.ts',
     '^@ever-jobs/source-adzuna$': '<rootDir>/packages/plugins/source-adzuna/src/index.ts',
+    '^@ever-jobs/source-cerulean$': '<rootDir>/packages/plugins/source-cerulean/src/index.ts',
     '^@ever-jobs/source-reed$': '<rootDir>/packages/plugins/source-reed/src/index.ts',
     '^@ever-jobs/source-jooble$': '<rootDir>/packages/plugins/source-jooble/src/index.ts',
     '^@ever-jobs/source-jsonld$': '<rootDir>/packages/plugins/source-jsonld/src/index.ts',
@@ -1890,7 +1913,6 @@ module.exports = {
     '^@ever-jobs/source-company-vightaero$': '<rootDir>/packages/plugins/source-company-vightaero/src/index.ts',
     '^@ever-jobs/source-company-trossenrobotics$': '<rootDir>/packages/plugins/source-company-trossenrobotics/src/index.ts',
     '^@ever-jobs/source-company-syncere$': '<rootDir>/packages/plugins/source-company-syncere/src/index.ts',
-    '^@ever-jobs/source-company-launchpadbuild_ai$': '<rootDir>/packages/plugins/source-company-launchpadbuild_ai/src/index.ts',
     '^@ever-jobs/source-company-thespaceportcompany$': '<rootDir>/packages/plugins/source-company-thespaceportcompany/src/index.ts',
     '^@ever-jobs/source-company-thinkorbital$': '<rootDir>/packages/plugins/source-company-thinkorbital/src/index.ts',
     '^@ever-jobs/source-company-deftai_co$': '<rootDir>/packages/plugins/source-company-deftai_co/src/index.ts',
@@ -2021,9 +2043,10 @@ module.exports = {
       tsconfig: 'tsconfig.base.json',
       diagnostics: false,
     }],
+    [`[/\\\\]node_modules[/\\\\](${ESM_ONLY_PACKAGES})[/\\\\].+\\.m?js$`]: ESM_PACKAGE_TRANSFORMER,
   },
   transformIgnorePatterns: [
-    'node_modules[/\\\\](?!(uuid)[/\\\\])',
+    `node_modules[/\\\\](?!(uuid|${ESM_ONLY_PACKAGES})[/\\\\])`,
   ],
   // E2E tests hit live APIs — give each test generous timeout
   testTimeout: 120_000,

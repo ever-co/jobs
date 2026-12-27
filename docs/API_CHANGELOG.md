@@ -1,5 +1,59 @@
 # API Changelog
 
+### [Unreleased] - 2026-12-14
+
+#### Changed
+
+- **Outside production, `/graphql` (or `GRAPHQL_PATH`) opens GraphiQL in a browser** (was GraphQL Playground, which the NestJS 12 release of `@nestjs/apollo` no longer includes). In production a browser gets no editor, as before. The schema, introspection and every query are unchanged.
+
+#### Fixed
+
+- **A request body the API cannot read answers with a client error instead of a 500**: 413 when it is over the size limit, 415 for an unsupported charset or content encoding. `detail` is unchanged; `error` now carries the same text (was `Internal Server Error`).
+
+### [Unreleased] - 2026-12-06
+
+#### Changed
+
+- **The default crawler User-Agent links to the repository's new home**: `Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-co/jobs)` (was `+https://github.com/ever-jobs/ever-jobs`; the repository moved to `ever-co/jobs`). The product token `EverJobs` is unchanged, so robots.txt groups for `EverJobs` still match. A UA you set yourself is sent as before.
+
+### [Unreleased] - 2026-12-01
+
+#### Fixed
+
+- **A `companyUrl` on an ATS board host that names no board is a 400, not a successful search with 0 jobs** (T-3007). A `companyUrl` such as `https://boards.greenhouse.io/embed/job_board` (a Greenhouse embed URL without a non-empty `?for=`) or a bare board host such as `https://jobs.lever.co/` selects that ATS but names no board. With no `companySlug` and that ATS as the only selected site, no board was ever requested, and the search succeeded with 0 jobs (diagnostics reason `empty`, which `?diagnostics=true` does not list), so the caller could not tell it from an empty board. Now `POST /api/jobs/search` (with `format=ndjson` too, before anything is streamed) and `POST /api/jobs/analyze` answer 400. The message names the host and how to name a board: `https://<host>/<board>`, `?for=<board>` on a Greenhouse embed URL, or `companySlug`. It never echoes the URL, because embed links carry a `token`. This applies to every host the `companyUrl` fallback knows: `boards.greenhouse.io`, `job-boards.greenhouse.io`, `jobs.lever.co`, `jobs.ashbyhq.com` and `careers.kula.ai` (Kula already reported `bad_input` in diagnostics; it is a 400 now too). An explicit `companySlug`, or two or more selected sites, searches as before.
+
+- **A failed single-source search is no longer cached on GraphQL or on a multi-location REST search** (T-2982). With the search cache on, a GraphQL `searchJobs` that selected one source, or a `POST /api/jobs/search` that searched one source in two or more `locations`, was cached even when that source was blocked, timed out, rate limited or circuit-open. Every repeat within the TTL then returned `cached: true` and 0 jobs, even after the source recovered. Now both are served but not cached when any of that one source's rows (one per location) reports a reason other than `ok` or `empty`, as a single-location REST search already was (Spec 5164). A search over two or more sources is still cached when one of them fails.
+
+- **A `companyDomain` given without a scheme but with a path resolves to its plugin** (T-2984). Before, `companyDomain: ["buildcover.com/careers"]` kept the path in the derived token (`buildcover_com/careers`), matched no plugin and the search was a 400, while `https://buildcover.com/careers` and `buildcover.com` both worked. Now a port, path, query or fragment is dropped whether or not the value has a scheme, for derived tokens and for domains a plugin declares alike. A bare domain resolves as before, and an error message for an unresolved domain names the token derived from its host only.
+
+- **A Greenhouse embed `companyUrl` searches the board named in `?for=`** (T-2983). Career pages often link Greenhouse as `https://boards.greenhouse.io/embed/job_board?for=<slug>` or `https://job-boards.greenhouse.io/embed/job_app?for=<slug>&token=...`. Passed as `companyUrl`, such a URL searched the board `embed`, which does not exist, and returned 0 jobs with `bad_input`. Now the board comes from the `for` parameter. An embed URL without a non-empty `for` selects Greenhouse with no board instead of querying `embed`; with no `companySlug` and Greenhouse as the only selected site, that is a 400 naming the host (T-3007, above), not 200 with 0 jobs. Other `companyUrl` forms behave as before.
+
+### [Unreleased] - 2026-11-28
+
+#### Fixed
+
+- **`POST /api/jobs/analyze` applies the `careerLevels` filter, as `/search` does** (T-2883). `/analyze` takes the same body as `/search`, but it applied only the exclusion filters (`excludeTitleTerms`, `excludeKeywords`, `excludePresets`), so `{"searchTerm":"engineer","careerLevels":["internship"]}` returned statistics over every level, senior and director roles included, while `/search` with the same body returned only the internships. Now both the exclusion filters and `careerLevels` remove the same jobs from the analysis as from a `/search` result, and `summary`, `companies` and `siteComparison` cover only the jobs that remain. As on `/search`, a `careerLevels` filter that cannot be applied (no career-level classifier, or classification failed) is a 503, never an unfiltered analysis, and an unknown level is a 400. A request without `careerLevels` (or with `[]`) gets the same response as before.
+
+### [Unreleased] - 2026-11-27
+
+#### Fixed
+
+- **GraphQL `searchJobs { jobs { logoUrl } }` returns the company logo** (T-2882). Before, `logoUrl` was always null, because the job record names the field `companyLogo` (as REST returns it) and nothing filled `logoUrl`. Now `logoUrl` carries the `companyLogo` value, and is null only when the source gave no logo.
+
+#### Added
+
+- **`companyLogo` on the GraphQL `JobPostGql` type** (T-2882): the same value as `logoUrl`, under the name REST uses. `logoUrl` stays.
+
+#### Security
+
+- **`caCert` on `POST /api/jobs/search` and `POST /api/jobs/analyze` is ignored** (T-2880). `caCert` loads no CA: any value turned off upstream TLS certificate checks for every direct HTTPS request of that search, including sources that send the server's own API keys, so any caller could downgrade the server's TLS. The API now drops the field before the search and the cache key (JSON, CSV and NDJSON alike) and logs a warning without its value. The response is unchanged. An operator who wants the old behaviour sets **`EVER_JOBS_ALLOW_CALLER_INSECURE_TLS=true`** (default `false`). The CLI `--ca-cert` flag is not affected.
+
+### [Unreleased] - 2026-11-23
+
+#### Fixed
+
+- **`ENABLE_GRAPHQL=false` turns GraphQL off instead of stopping the API at boot** (T-2673). Before, the flag left Apollo with no schema, so startup failed with "Query root type must be provided." and the REST API was down too. Now the API starts, REST answers as usual and `/graphql` (or `GRAPHQL_PATH`) is a 404. Unset, blank, `true`, `1`, `yes` or `on` (any case) keep GraphQL on, as before; any other value turns it off. The flag is read from the environment or the `.env` files.
+
 ### [Unreleased] - 2026-11-18 (fork sync, Spec 1761)
 
 #### Added

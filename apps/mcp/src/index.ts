@@ -31,6 +31,7 @@ import {
   ListResourcesRequestSchema,
   ReadResourceRequestSchema,
 } from '@modelcontextprotocol/sdk/types.js';
+import { listenOrExit } from './listen';
 import { searchJobs, getJobDetails, listSources, searchRemoteJobs, getSalaryInsights, compareSources, JobSearchParams, CRAWL_POLICY_INPUT_SCHEMA, normalizeMcpCrawl } from './tools';
 
 const SERVER_NAME = 'ever-jobs';
@@ -44,7 +45,7 @@ function createServer(): Server {
   );
 
   // ── Tool Listing ─────────────────────────────────────────────────────
-  server.setRequestHandler(ListToolsRequestSchema, async () => ({
+  server.setRequestHandler(ListToolsRequestSchema, () => ({
     tools: [
       {
         name: 'search_jobs',
@@ -197,7 +198,9 @@ function createServer(): Server {
         name: 'get_salary_insights',
         description:
           'Get salary insights and market data for a specific job title or role. ' +
-          'Returns min/max/median salary, percentiles, and sample jobs with salary data.',
+          'Returns min/max/median salary and percentiles as yearly amounts in stats.currency, the most ' +
+          'common currency among the jobs (jobs paid in another currency or with an unknown pay period ' +
+          'are left out of the stats), and sample jobs with salary data.',
         inputSchema: {
           type: 'object' as const,
           properties: {
@@ -317,7 +320,7 @@ function createServer(): Server {
   });
 
   // ── Resources ────────────────────────────────────────────────────────
-  server.setRequestHandler(ListResourcesRequestSchema, async () => ({
+  server.setRequestHandler(ListResourcesRequestSchema, () => ({
     resources: [
       {
         uri: 'everjobs://sources',
@@ -334,7 +337,7 @@ function createServer(): Server {
     ],
   }));
 
-  server.setRequestHandler(ReadResourceRequestSchema, async (request) => {
+  server.setRequestHandler(ReadResourceRequestSchema, (request) => {
     const { uri } = request.params;
 
     switch (uri) {
@@ -411,7 +414,7 @@ Filter for remote positions:
   search_jobs(query: "frontend developer", remote_only: true)
 
 ## Source Types
-- **Job Boards**: linkedin, indeed, glassdoor, ziprecruiter, dice, monster, builtin, snagajob, dribbble, themuse, startupjobs, web3career, echojobs, jobstreet, careeronestop, arbeitsagentur, hackernews, landingjobs, authenticjobs, cryptojobslist, higheredjobs, fossjobs, larajobs, pythonjobs, drupaljobs, golangjobs, wordpressjobs, infojobs, jobtechdev, francetravail, navjobs, jobsacuk, jobindex, getonboard, freelancercom, joinrise, canadajobbank, reliefweb, undpjobs, devitjobs, pyjobs, vuejobs, conservationjobs, coroflot, berlinstartupjobs, railsjobs, elixirjobs, crunchboard, cryptocurrencyjobs, hasjob, icrunchdata, swissdevjobs, germantechjobs, nofluffjobs, greenjobsboard, eurojobs, opensourcedesignjobs, academiccareers, djinni, headhunter, habrcareer, mycareersfuture, duunitori, jobsinjapan, jobsch, guardianjobs, androidjobs, iosdevjobs, devopsjobs, functionalworks, powertofly, clojurejobs, ecojobs, techcareers, jobsdb, sercanto
+- **Job Boards**: cerulean, linkedin, indeed, glassdoor, ziprecruiter, dice, monster, builtin, snagajob, dribbble, themuse, startupjobs, web3career, echojobs, jobstreet, careeronestop, arbeitsagentur, hackernews, landingjobs, authenticjobs, cryptojobslist, higheredjobs, fossjobs, larajobs, pythonjobs, drupaljobs, golangjobs, wordpressjobs, infojobs, jobtechdev, francetravail, navjobs, jobsacuk, jobindex, getonboard, freelancercom, joinrise, canadajobbank, reliefweb, undpjobs, devitjobs, pyjobs, vuejobs, conservationjobs, coroflot, berlinstartupjobs, railsjobs, elixirjobs, crunchboard, cryptocurrencyjobs, hasjob, icrunchdata, swissdevjobs, germantechjobs, nofluffjobs, greenjobsboard, eurojobs, opensourcedesignjobs, academiccareers, djinni, headhunter, habrcareer, mycareersfuture, duunitori, jobsinjapan, jobsch, guardianjobs, androidjobs, iosdevjobs, devopsjobs, functionalworks, powertofly, clojurejobs, ecojobs, techcareers, jobsdb, sercanto
 - **Remote Boards**: remoteok, remotive, weworkremotely, jobicy, himalayas, arbeitnow, workingnomads, fourdayweek, nodesk, jobspresso, realworkfromanywhere, virtualvocations, remotefirstjobs
 - **ATS Platforms**: greenhouse, lever, ashby, workable, workday, manatal, paylocity, bullhorn, phenom, deel, fountain, loxo, breezyhr, comeet, pinpoint, jobylon, homerun, jobscore, talentlyft, crelate, ismartrecruit, recruiterflow, and more
 - **API Aggregators**: adzuna, reed, jooble, careerjet, usajobs, findwork, jobdataapi, talroo
@@ -442,8 +445,9 @@ Use compare_sources to see all available sources grouped by type.
  * request, which scales horizontally and needs no session store. Stdio stays the default for
  * CLI/desktop use.
  */
-async function startHttp(): Promise<void> {
+function startHttp(): void {
   const app = express();
+  app.disable('x-powered-by');
   app.use(express.json({ limit: '1mb' }));
 
   app.get('/health', (_req, res) => {
@@ -475,14 +479,14 @@ async function startHttp(): Promise<void> {
   app.delete('/mcp', notAllowed);
 
   const port = Number(process.env.PORT ?? 3002);
-  app.listen(port, () => {
+  listenOrExit(app, port, () => {
     console.error(`Ever Jobs MCP Server v${SERVER_VERSION} started (HTTP/streamable mode) on :${port}`);
   });
 }
 
 async function main(): Promise<void> {
   if (process.env.MCP_TRANSPORT === 'http') {
-    await startHttp();
+    startHttp();
     return;
   }
   const server = createServer();

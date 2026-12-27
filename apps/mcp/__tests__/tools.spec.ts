@@ -11,6 +11,9 @@ describe('MCP Tools — listSources', () => {
     const result = listSources('job_board');
     expect(result.total).toBeGreaterThan(0);
     expect(result.sources.every((s) => s.type === 'job_board')).toBe(true);
+    expect(result.sources).toContainEqual(expect.objectContaining({
+      id: 'cerulean', name: 'Cerulean', requires_company_slug: false,
+    }));
   });
 
   it('should filter by type (ats)', () => {

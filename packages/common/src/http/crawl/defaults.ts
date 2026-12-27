@@ -7,7 +7,7 @@ export const EVER_JOBS_UA_PRODUCT = 'EverJobs';
 export const EVER_JOBS_UA_VERSION = '1.0';
 
 /** Where a site operator can read who we are and how to reach us. */
-export const EVER_JOBS_UA_INFO_URL = 'https://github.com/ever-jobs/ever-jobs';
+export const EVER_JOBS_UA_INFO_URL = 'https://github.com/ever-co/jobs';
 
 /**
  * The honest default User-Agent, in the de-facto crawler convention

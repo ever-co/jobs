@@ -1,4 +1,4 @@
-# Tasks: 5073 — Sync upstream `ever-jobs/ever-jobs:develop`
+# Tasks: 5073 — Sync upstream `ever-co/jobs:develop`
 
 - [x] T01 — List upstream commits and categorize.
 - [x] T02 — Test-merge to find conflicts.

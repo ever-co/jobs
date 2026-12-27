@@ -2,7 +2,7 @@
 
 /** Honest, identifying User-Agent. `input.userAgent` overrides it per call. */
 export const BDJOBS_USER_AGENT =
-  'Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-jobs/ever-jobs)';
+  'Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-co/jobs)';
 
 /**
  * Request headers for the JSON API. No browser User-Agent, HTML `Accept` or

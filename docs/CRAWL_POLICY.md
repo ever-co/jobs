@@ -93,7 +93,7 @@ With no configuration at all (preset `polite`):
 
 | Topic | Default |
 |---|---|
-| User-Agent | `Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-jobs/ever-jobs)` on every request, except plugins that opt in with a stated reason (USAJobs and HeadHunter: their API requires its own UA; SimplyHired: 403s our UA, live A/B 2026-09-25) |
+| User-Agent | `Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-co/jobs)` on every request, except plugins that opt in with a stated reason (USAJobs and HeadHunter: their API requires its own UA; SimplyHired: 403s our UA, live A/B 2026-09-25) |
 | Client hints | `sec-ch-ua*` headers removed whenever our own UA is sent |
 | Pacing | per exact hostname: at most **4** requests in flight, at least **100 ms** between request starts; adaptive slow-down after `429`/`503`; no idle gap after an answer (`minGapMs` 0) and no cool-down after a `5xx` (`serverErrorCooldownMs` 0) — both on for Softy |
 | Bulk ATS APIs | `api.greenhouse.io` / `boards-api.greenhouse.io` 16 in flight, `api.lever.co` / `api.ashbyhq.com` / `api.smartrecruiters.com` 12, no gap |
@@ -722,14 +722,14 @@ The default UA follows the crawler convention used by Googlebot and bingbot: it 
 the project, links to it, and does not pretend to be a browser.
 
 ```
-Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-jobs/ever-jobs)
+Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-co/jobs)
 ```
 
 **Let site operators reach you.** `EVER_JOBS_CRAWL_CONTACT=crawler-ops@example.com`
 turns it into
 
 ```
-Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-jobs/ever-jobs; crawler-ops@example.com)
+Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-co/jobs; crawler-ops@example.com)
 ```
 
 (parentheses are stripped from the contact; it is inserted wherever any layer uses the
@@ -1277,7 +1277,7 @@ curl 'http://localhost:3001/api/sources/softy/crawl-policy?host=acme.softy.pro'
 {
   "site": "softy",
   "host": "acme.softy.pro",
-  "userAgent": "Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-jobs/ever-jobs)",
+  "userAgent": "Mozilla/5.0 (compatible; EverJobs/1.0; +https://github.com/ever-co/jobs)",
   "userAgentMode": "identify",
   "stripClientHints": true,
   "proxyRotation": "per-host",
