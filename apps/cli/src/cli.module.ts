@@ -34,6 +34,7 @@ import { RecruiteeModule } from '@ever-jobs/source-ats-recruitee';
 import { TeamtailorModule } from '@ever-jobs/source-ats-teamtailor';
 import { UsajobsModule } from '@ever-jobs/source-usajobs';
 import { AdzunaModule } from '@ever-jobs/source-adzuna';
+import { CeruleanModule } from '@ever-jobs/source-cerulean';
 import { ReedModule } from '@ever-jobs/source-reed';
 import { JoobleModule } from '@ever-jobs/source-jooble';
 import { CareerJetModule } from '@ever-jobs/source-careerjet';
@@ -232,6 +233,7 @@ import { CompareCommand } from './commands/compare.command';
     // API-key sources (Tier 1.5)
     UsajobsModule,
     AdzunaModule,
+    CeruleanModule,
     ReedModule,
     JoobleModule,
     CareerJetModule,
