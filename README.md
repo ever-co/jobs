@@ -32,6 +32,7 @@ It is also used by our other platform, **Ever® Hust™ — The Anti-Hustle Care
 | **Upwork**                  | GraphQL API (OAuth2)   | Global (freelance)                  |
 | **RemoteOK**                | REST API (JSON)        | Global (remote)                     |
 | **Remotive**                | REST API (JSON)        | Global (remote)                     |
+| **[FreshRemoteRoles](https://freshremoteroles.com/developers/api)** | Public JSON feed (`freshremoteroles`) | Remote listings from the public snapshot |
 | **Jobicy**                  | REST API (JSON)        | Global (remote)                     |
 | **Himalayas**               | REST API (JSON)        | Global (remote)                     |
 | **Arbeitnow**               | REST API (JSON)        | Europe                              |
@@ -1207,6 +1208,14 @@ Global remote job board with free JSON API (`remoteok.com/api`). Returns salary 
 ### Remotive
 
 Remote job board with free JSON API (`remotive.com/api/remote-jobs`). Supports category and search filters. Jobs are delayed 24 hours. No authentication required.
+
+### FreshRemoteRoles
+
+Select `freshremoteroles` to search remote listings. A two-letter country code
+such as `DE` includes worldwide jobs. Other location text matches the board’s
+label. Search words match titles, employers and technologies. A search reads up
+to five pages at 30 requests per minute and reports partial coverage if it
+reaches that limit. Each link opens the board’s page with the employer’s apply link.
 
 ### Jobicy
 
