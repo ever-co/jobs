@@ -2,6 +2,7 @@ import { Test } from '@nestjs/testing';
 import { Site } from '@ever-jobs/models';
 import { PluginRegistry } from '@ever-jobs/plugin';
 import { CeruleanService } from '@ever-jobs/source-cerulean';
+import { TheJobsApiService } from '@ever-jobs/source-thejobsapi';
 import { CliModule } from '../src/cli.module';
 
 describe('CLI source discovery', () => {
@@ -10,6 +11,7 @@ describe('CLI source discovery', () => {
     try {
       await cli.init();
       expect(cli.get(PluginRegistry).getScraper(Site.CERULEAN)).toBeInstanceOf(CeruleanService);
+      expect(cli.get(PluginRegistry).getScraper(Site.THEJOBSAPI)).toBeInstanceOf(TheJobsApiService);
     } finally {
       await cli.close();
     }
