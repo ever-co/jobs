@@ -5,6 +5,10 @@
 
 ---
 
+## 2026-12-30 — FreshRemoteRoles (spec 1763)
+
+Remote listings from the public snapshot. See the [source contract](../.specify/specs/1763-freshremoteroles-source/spec.md) for filter and paging limits.
+
 ## 2026-12-14 — Move to NestJS 12, zod 4, Nx 24 and TypeScript 6
 
 **Why.** The 15 security alerts left open on 2026-12-13 each needed a major version: `zod`, `@graphql-tools/utils`, `nx`, `css-what`, `glob` and `minimatch`.

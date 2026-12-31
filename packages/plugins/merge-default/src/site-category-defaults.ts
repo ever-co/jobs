@@ -112,6 +112,7 @@ const PAIRS: ReadonlyArray<readonly [Site, MergeCategory]> = [
   [Site.DJINNI, 'regional'],
 
   // ─── Remote-only boards ─────────────────────────────────────────────
+  [Site.FRESHREMOTEROLES, 'remote'],
   [Site.JOBICY, 'remote'],
   [Site.HIMALAYAS, 'remote'],
   [Site.REMOTEOK, 'remote'],

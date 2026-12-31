@@ -364,6 +364,7 @@ const SOURCES: SourceInfo[] = [
   { name: 'Remotive', id: 'remotive', type: 'remote', requires_company_slug: false, description: 'Remote jobs in tech' },
   { name: 'We Work Remotely', id: 'weworkremotely', type: 'remote', requires_company_slug: false, description: 'Largest remote work community' },
   { name: 'Jobicy', id: 'jobicy', type: 'remote', requires_company_slug: false, description: 'Remote jobs worldwide' },
+  { name: 'FreshRemoteRoles', id: 'freshremoteroles', type: 'remote', requires_company_slug: false, description: 'Remote listings from the public snapshot' },
   { name: 'Himalayas', id: 'himalayas', type: 'remote', requires_company_slug: false, description: 'Remote jobs with company profiles' },
   { name: 'Arbeitnow', id: 'arbeitnow', type: 'remote', requires_company_slug: false, description: 'Remote and visa-sponsored jobs' },
 
