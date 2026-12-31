@@ -1168,6 +1168,7 @@ module.exports = {
     '^@ever-jobs/source-adzuna$': '<rootDir>/packages/plugins/source-adzuna/src/index.ts',
     '^@ever-jobs/source-cerulean$': '<rootDir>/packages/plugins/source-cerulean/src/index.ts',
     '^@ever-jobs/source-freshremoteroles$': '<rootDir>/packages/plugins/source-freshremoteroles/src/index.ts',
+    '^@ever-jobs/source-thejobsapi$': '<rootDir>/packages/plugins/source-thejobsapi/src/index.ts',
     '^@ever-jobs/source-reed$': '<rootDir>/packages/plugins/source-reed/src/index.ts',
     '^@ever-jobs/source-jooble$': '<rootDir>/packages/plugins/source-jooble/src/index.ts',
     '^@ever-jobs/source-jsonld$': '<rootDir>/packages/plugins/source-jsonld/src/index.ts',

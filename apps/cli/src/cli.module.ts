@@ -36,6 +36,7 @@ import { UsajobsModule } from '@ever-jobs/source-usajobs';
 import { AdzunaModule } from '@ever-jobs/source-adzuna';
 import { CeruleanModule } from '@ever-jobs/source-cerulean';
 import { FreshRemoteRolesModule } from '@ever-jobs/source-freshremoteroles';
+import { TheJobsApiModule } from '@ever-jobs/source-thejobsapi';
 import { ReedModule } from '@ever-jobs/source-reed';
 import { JoobleModule } from '@ever-jobs/source-jooble';
 import { CareerJetModule } from '@ever-jobs/source-careerjet';
@@ -236,6 +237,7 @@ import { CompareCommand } from './commands/compare.command';
     AdzunaModule,
     CeruleanModule,
     FreshRemoteRolesModule,
+    TheJobsApiModule,
     ReedModule,
     JoobleModule,
     CareerJetModule,

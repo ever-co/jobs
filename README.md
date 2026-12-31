@@ -39,6 +39,7 @@ It is also used by our other platform, **Ever® Hust™ — The Anti-Hustle Care
 | **We Work Remotely**        | RSS feed               | Global (remote)                     |
 | **USAJobs**                 | REST API (API key)     | US (government jobs)                |
 | **Adzuna**                  | REST API (API key)     | 12+ countries                       |
+| **The [Jobs API](https://thejobsapi.com/)** | Public JSON feed (`thejobsapi`) | Daily US employer feed |
 | **[Cerulean](https://ceruleanjobs.com/about/developers/)** | REST API (public) | Global (luxury industry) |
 | **Reed**                    | REST API (API key)     | UK                                  |
 | **Jooble**                  | REST API (API key)     | 70+ countries                       |
@@ -1216,6 +1217,14 @@ such as `DE` includes worldwide jobs. Other location text matches the board’s
 label. Search words match titles, employers and technologies. A search reads up
 to five pages at 30 requests per minute and reports partial coverage if it
 reaches that limit. Each link opens the board’s page with the employer’s apply link.
+
+### The Jobs API
+
+Use `{"siteType":["thejobsapi"],"searchTerm":"engineer","location":"CO","resultsWanted":5}`
+for US employer postings. The free daily feed requires no key and includes up to 500 jobs.
+Search terms and locations stay local. The plugin checks all listed worksites for a city
+or state code, keeps employer links and reports pay only when supplied by the employer.
+A narrow search may return few or no matches from that day's feed.
 
 ### Jobicy
 
