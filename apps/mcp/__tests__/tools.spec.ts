@@ -16,6 +16,18 @@ describe('MCP Tools — listSources', () => {
     }));
   });
 
+  it('lists FreshRemoteRoles without a company slug', () => {
+    expect(listSources('remote').sources).toContainEqual(expect.objectContaining({
+      id: 'freshremoteroles', name: 'FreshRemoteRoles', requires_company_slug: false,
+    }));
+  });
+
+  it('lists The Jobs API without a company slug', () => {
+    expect(listSources('job_board').sources).toContainEqual(expect.objectContaining({
+      id: 'thejobsapi', name: 'The Jobs API', requires_company_slug: false,
+    }));
+  });
+
   it('should filter by type (ats)', () => {
     const result = listSources('ats');
     expect(result.total).toBeGreaterThan(0);

@@ -345,6 +345,7 @@ const SOURCES: SourceInfo[] = [
   { name: 'ZipRecruiter', id: 'zip_recruiter', type: 'job_board', requires_company_slug: false, description: 'AI-powered job matching platform' },
   { name: 'Google Jobs', id: 'google', type: 'job_board', requires_company_slug: false, description: 'Google job search aggregator' },
   { name: 'Cerulean', id: 'cerulean', type: 'job_board', requires_company_slug: false, description: 'Jobs at luxury houses worldwide' },
+  { name: 'The Jobs API', id: 'thejobsapi', type: 'job_board', requires_company_slug: false, description: 'Daily US employer feed' },
   { name: 'Dice', id: 'dice', type: 'job_board', requires_company_slug: false, description: 'Technology-focused job board' },
   { name: 'SimplyHired', id: 'simplyhired', type: 'job_board', requires_company_slug: false, description: 'General job search engine' },
   { name: 'Monster', id: 'monster', type: 'job_board', requires_company_slug: false, description: 'One of the original job boards' },
@@ -364,6 +365,7 @@ const SOURCES: SourceInfo[] = [
   { name: 'Remotive', id: 'remotive', type: 'remote', requires_company_slug: false, description: 'Remote jobs in tech' },
   { name: 'We Work Remotely', id: 'weworkremotely', type: 'remote', requires_company_slug: false, description: 'Largest remote work community' },
   { name: 'Jobicy', id: 'jobicy', type: 'remote', requires_company_slug: false, description: 'Remote jobs worldwide' },
+  { name: 'FreshRemoteRoles', id: 'freshremoteroles', type: 'remote', requires_company_slug: false, description: 'Remote listings from the public snapshot' },
   { name: 'Himalayas', id: 'himalayas', type: 'remote', requires_company_slug: false, description: 'Remote jobs with company profiles' },
   { name: 'Arbeitnow', id: 'arbeitnow', type: 'remote', requires_company_slug: false, description: 'Remote and visa-sponsored jobs' },
 

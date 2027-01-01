@@ -35,6 +35,8 @@ export enum Site {
   USAJOBS = 'usajobs',
   ADZUNA = 'adzuna',
   CERULEAN = 'cerulean',
+  FRESHREMOTEROLES = 'freshremoteroles',
+  THEJOBSAPI = 'thejobsapi',
   REED = 'reed',
   JOOBLE = 'jooble',
   CAREERJET = 'careerjet',

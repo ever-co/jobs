@@ -112,6 +112,7 @@ const PAIRS: ReadonlyArray<readonly [Site, MergeCategory]> = [
   [Site.DJINNI, 'regional'],
 
   // ─── Remote-only boards ─────────────────────────────────────────────
+  [Site.FRESHREMOTEROLES, 'remote'],
   [Site.JOBICY, 'remote'],
   [Site.HIMALAYAS, 'remote'],
   [Site.REMOTEOK, 'remote'],
@@ -133,6 +134,7 @@ const PAIRS: ReadonlyArray<readonly [Site, MergeCategory]> = [
   // ─── Niche / vertical boards ────────────────────────────────────────
   [Site.HACKERNEWS, 'niche'],
   [Site.CERULEAN, 'niche'],
+  [Site.THEJOBSAPI, 'job-board'],
   [Site.LANDINGJOBS, 'niche'],
   [Site.FINDWORK, 'niche'],
   [Site.JOBDATAAPI, 'niche'],

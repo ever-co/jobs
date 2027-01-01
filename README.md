@@ -32,12 +32,14 @@ It is also used by our other platform, **Ever® Hust™ — The Anti-Hustle Care
 | **Upwork**                  | GraphQL API (OAuth2)   | Global (freelance)                  |
 | **RemoteOK**                | REST API (JSON)        | Global (remote)                     |
 | **Remotive**                | REST API (JSON)        | Global (remote)                     |
+| **[FreshRemoteRoles](https://freshremoteroles.com/developers/api)** | Public JSON feed (`freshremoteroles`) | Remote listings from the public snapshot |
 | **Jobicy**                  | REST API (JSON)        | Global (remote)                     |
 | **Himalayas**               | REST API (JSON)        | Global (remote)                     |
 | **Arbeitnow**               | REST API (JSON)        | Europe                              |
 | **We Work Remotely**        | RSS feed               | Global (remote)                     |
 | **USAJobs**                 | REST API (API key)     | US (government jobs)                |
 | **Adzuna**                  | REST API (API key)     | 12+ countries                       |
+| **The [Jobs API](https://thejobsapi.com/)** | Public JSON feed (`thejobsapi`) | Daily US employer feed |
 | **[Cerulean](https://ceruleanjobs.com/about/developers/)** | REST API (public) | Global (luxury industry) |
 | **Reed**                    | REST API (API key)     | UK                                  |
 | **Jooble**                  | REST API (API key)     | 70+ countries                       |
@@ -1207,6 +1209,22 @@ Global remote job board with free JSON API (`remoteok.com/api`). Returns salary 
 ### Remotive
 
 Remote job board with free JSON API (`remotive.com/api/remote-jobs`). Supports category and search filters. Jobs are delayed 24 hours. No authentication required.
+
+### FreshRemoteRoles
+
+Select `freshremoteroles` to search remote listings. A two-letter country code
+such as `DE` includes worldwide jobs. Other location text matches the board’s
+label. Search words match titles, employers and technologies. A search reads up
+to five pages at 30 requests per minute and reports partial coverage if it
+reaches that limit. Each link opens the board’s page with the employer’s apply link.
+
+### The Jobs API
+
+Use `{"siteType":["thejobsapi"],"searchTerm":"engineer","location":"CO","resultsWanted":5}`
+for US employer postings. The free daily feed requires no key and includes up to 500 jobs.
+Search terms and locations stay local. The plugin checks all listed worksites for a city
+or state code, keeps employer links and reports pay only when supplied by the employer.
+A narrow search may return few or no matches from that day's feed.
 
 ### Jobicy
 
